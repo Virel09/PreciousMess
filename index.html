@@ -2,7 +2,7 @@
 <html lang="zh-CN" data-theme="dark" data-size="md">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0a0b">
 <title>PRECIOUS MESS</title>
 <link rel="icon" type="image/x-icon" href="photo/favicon-v2.ico">
@@ -59,6 +59,10 @@
   --sidebar-w:264px;
   --rightbar-w:340px;
   --ease:cubic-bezier(.4,0,.2,1);
+
+  /* 👑 底部导航高度（含安全区） */
+  --bottomnav-h:56px;
+  --bottomnav-safe:calc(var(--bottomnav-h) + env(safe-area-inset-bottom, 0px));
 }
 
 html[data-size="lg"]{
@@ -272,13 +276,13 @@ img{display:block;max-width:100%;}
   position: fixed;
   top: calc(var(--topbar-h) + 12px);
   right: 24px;
-  width: 320px; /* 变大 */
+  width: 320px;
   background: #000;
   border: 1px solid var(--line);
-  border-radius: 16px; /* 长方形圆角 */
+  border-radius: 16px;
   padding: 16px;
   display: flex;
-  flex-direction: column; /* 纵向布局 */
+  flex-direction: column;
   gap: 16px;
   z-index: 1001;
   box-shadow: 0 16px 48px rgba(0,0,0,0.8);
@@ -291,7 +295,6 @@ img{display:block;max-width:100%;}
   opacity: 1; visibility: visible;
 }
 
-/* 上半部分：封面+信息+按钮 */
 .di-top {
   display: flex;
   align-items: center;
@@ -307,7 +310,6 @@ img{display:block;max-width:100%;}
   border: 1px solid var(--line);
 }
 .di-cover img { width: 100%; height: 100%; object-fit: cover; }
-/* 只有加上 is-playing 类时才会旋转 */
 .dynamic-island.is-playing .di-cover img { animation: spinCover 8s linear infinite; }
 
 .di-info {
@@ -343,7 +345,6 @@ img{display:block;max-width:100%;}
 }
 .di-btn:hover { background: var(--accent); color: #fff; }
 
-/* 下半部分：进度条+时间 */
 .di-bottom {
   display: flex;
   align-items: center;
@@ -372,23 +373,25 @@ img{display:block;max-width:100%;}
 @keyframes spinCover { 100% { transform: rotate(360deg); } }
 
 /* ============================================================
-   LAYOUT
+   LAYOUT（👑 三列：左栏 + 主内容 + 右栏）
    ============================================================ */
 .layout{
   max-width:1560px;
   margin:0 auto;
   padding:24px;
+  padding-bottom: calc(24px + var(--bottomnav-safe) + 16px);
   display:grid;
   grid-template-columns:var(--sidebar-w) minmax(0,1fr) var(--rightbar-w);
   gap:28px;
   align-items:start;
 }
 
-/* ---------- 左栏 ---------- */
+/* ---------- 左栏（👑 高度扣除底栏，不再被盖住） ---------- */
 .sidebar{
   position:sticky;
   top:calc(var(--topbar-h) + 24px);
-  height:calc(100vh - var(--topbar-h) - 48px);
+  /* 👑 修复核心：原高度是 100vh - topbar - 48，底部会被底栏压住；减去底栏高度后正好停在底栏上沿 */
+  height:calc(100vh - var(--topbar-h) - 48px - var(--bottomnav-safe));
   min-height:460px;
   display:flex;
   flex-direction:column;
@@ -1106,11 +1109,58 @@ img{display:block;max-width:100%;}
 }
 
 /* ============================================================
-   BACK TO TOP
+   👑 底部导航（微信式 Tab，实色不透明）
+   ============================================================ */
+.bottom-nav{
+  position:fixed;
+  left:0;right:0;bottom:0;
+  z-index:96;
+  /* 👑 修复核心：实色背景，不再半透明，也不再做 backdrop 模糊 */
+  background:var(--bg);
+  border-top:1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.bottom-nav-inner{
+  max-width:760px;
+  margin:0 auto;
+  display:flex;
+  width:100%;
+}
+.bottom-nav-item{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:3px;
+  height:56px;
+  font-family:var(--font-mono);
+  font-size:11px;
+  letter-spacing:.08em;
+  color:var(--text-weak);
+  transition:color .2s var(--ease);
+  -webkit-tap-highlight-color:transparent;
+}
+.bottom-nav-item svg{
+  width:20px;height:20px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.8;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  transition:stroke .2s var(--ease);
+}
+.bottom-nav-item:hover{color:var(--text-dim);}
+.bottom-nav-item.active{color:var(--accent-bright);}
+.bottom-nav-item.active svg{stroke:var(--accent-bright);}
+
+/* ============================================================
+   BACK TO TOP（👑 位置上移避开底栏）
    ============================================================ */
 .back-to-top{
   position:fixed;
-  right:26px;bottom:26px;
+  right:26px;
+  bottom:calc(var(--bottomnav-h) + 20px + env(safe-area-inset-bottom, 0px));
   width:46px;height:46px;
   display:grid;place-items:center;
   background:var(--surface-2);
@@ -1408,7 +1458,7 @@ img{display:block;max-width:100%;}
 }
 @media (max-width:1280px){
   :root{--rightbar-w:300px;}
-  .layout{gap:20px;padding:20px;}
+  .layout{gap:20px;padding:20px;padding-bottom:calc(20px + var(--bottomnav-safe) + 16px);}
   .main{max-width:760px;}
 }
 @media (max-width:1120px){
@@ -1457,9 +1507,16 @@ img{display:block;max-width:100%;}
     transform:translateX(-100%);
     transition:transform .3s var(--ease);
     z-index:110;
+    /* 👑 抽屉底部留出安全区，内容不会被手机手势条压住 */
+    padding-bottom:calc(18px + env(safe-area-inset-bottom, 0px));
   }
   .sidebar.open{transform:translateX(0);}
-  .layout{grid-template-columns:minmax(0,1fr);padding:16px;gap:16px;}
+  .layout{
+    grid-template-columns:minmax(0,1fr);
+    padding:16px;
+    padding-bottom:calc(16px + var(--bottomnav-safe) + 16px);
+    gap:16px;
+  }
   .main{max-width:none;margin:0;}
   .rightbar{grid-column:auto;}
   .menu-panel{display:none;}
@@ -1481,7 +1538,7 @@ img{display:block;max-width:100%;}
   .text-card{padding:20px 18px;}
   .links-card{padding:16px 16px 18px;}
   .site-footer{justify-content:center;text-align:center;}
-  .back-to-top{right:16px;bottom:16px;}
+  .back-to-top{right:16px;bottom:calc(var(--bottomnav-h) + 14px + env(safe-area-inset-bottom, 0px));}
   .music-btn{padding:0 12px;}
   .rightbar{gap:16px;}
   
@@ -1579,27 +1636,21 @@ img{display:block;max-width:100%;}
 <!-- ============================ LAYOUT ============================ -->
 <div class="layout">
 
-  <!-- ---------- 左栏 ---------- -->
+  <!-- ---------- 左栏（👑 只保留未移到底部的七项） ---------- -->
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-scroll">
       <div class="brand">PRECIOUS<br>MESS<span>est. 2009 — archive</span></div>
       <div class="brand-rule"></div>
       <ul class="side-nav">
-        <li><a href="index.html" class="current" aria-current="page">Home</a></li>
-        <li><a href="message.html">Message</a></li>
         <li><a href="Inner mess.html">Inner mess</a></li>
         <li><a href="Messy piece.html">Messy piece</a></li>
         <li><a href="Precious love.html">Precious love</a></li>
         <li><a href="Alone world.html">Alone world</a></li>
         <li><a href="Red room.html">Red room</a></li>
         <li><a href="Kiss you.html">Kiss you</a></li>
-        <li><a href="music.html">Music</a></li>
         <li><a href="More mess.html">More mess</a></li>
       </ul>
     </div>
-    <ul class="side-nav sidebar-contact">
-      <li><a href="Contact me.html">Contact me</a></li>
-    </ul>
     <div class="side-foot">
       <div class="np">I Don't Know</div>
       <div style="margin-top:8px;">© 2026 PRECIOUS MESS<br>2009 VIREL</div>
@@ -1849,12 +1900,33 @@ img{display:block;max-width:100%;}
 
 <div class="overlay" id="overlay"></div>
 
+<!-- 👑 底部导航（微信式 Tab，实色） -->
+<nav class="bottom-nav" aria-label="底部导航">
+  <div class="bottom-nav-inner">
+    <a class="bottom-nav-item active" href="index.html" aria-current="page">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
+      <span>主页</span>
+    </a>
+    <a class="bottom-nav-item" href="message.html">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.3 7.6L4 21l1.9-4.7A8.5 8.5 0 1 1 21 11.5z"/></svg>
+      <span>留言板</span>
+    </a>
+    <a class="bottom-nav-item" href="music.html">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+      <span>音乐</span>
+    </a>
+    <a class="bottom-nav-item" href="Contact me.html">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>
+      <span>联系我</span>
+    </a>
+  </div>
+</nav>
+
 <!-- 👑 灵动岛音乐弹窗 (长方形卡片) -->
 <div class="di-overlay" id="diOverlay"></div>
 <div class="dynamic-island" id="dynamicIsland">
   <div class="di-top">
     <div class="di-cover">
-      <!-- 使用 post/音乐名.jpg 的逻辑，并加上兜底 -->
       <img src="post/I Don't Know.jpg" alt="Cover" onerror="this.src='photo/touxiang1.jpg'">
     </div>
     <div class="di-info">
@@ -1893,12 +1965,10 @@ img{display:block;max-width:100%;}
     <span class="modal-icon" aria-hidden="true">✦</span>
     <div class="modal-title" id="modalTitle">PRECIOUS MESS</div>
     
-    <!-- 设备提示 -->
     <div class="modal-message" id="deviceMessage">
       为保障阅读效果，建议使用<span>电脑</span>访问
     </div>
 
-    <!-- 人机验证框 -->
     <div class="human-check" id="humanCheck" role="button" tabindex="0" aria-label="点击进行人机验证">
       <div class="hc-box"></div>
       <span class="hc-text">点击验证人机身份</span>
@@ -1907,7 +1977,6 @@ img{display:block;max-width:100%;}
 
     <button class="modal-btn" id="modalBtn" type="button" disabled>进入网站</button>
     
-    <!-- 不再弹出选项 -->
     <div class="modal-check">
       <input type="checkbox" id="dontShowAgain">
       <label for="dontShowAgain">不再弹出此验证</label>
@@ -2070,7 +2139,6 @@ img{display:block;max-width:100%;}
         playBtn.setAttribute('aria-label', playing ? '暂停' : '播放');
         playBtn.title = playing ? '暂停' : '播放';
       }
-      // 同步灵动岛上的按钮和旋转状态
       if (diPlayBtn) {
         diPlayBtn.innerHTML = playing ? '❚❚' : '▶';
       }
@@ -2094,7 +2162,6 @@ img{display:block;max-width:100%;}
       }
     }
 
-    // 👑 灵动岛逻辑
     var islandOpen = false;
     function toggleIsland() {
       islandOpen = !islandOpen;
@@ -2109,7 +2176,6 @@ img{display:block;max-width:100%;}
       }
     }
 
-    // 点击顶部音乐按钮 -> 打开灵动岛
     if (musicBtn) {
       musicBtn.addEventListener('click', function(e){
         e.stopPropagation();
@@ -2117,7 +2183,6 @@ img{display:block;max-width:100%;}
       });
     }
 
-    // 点击灵动岛内的播放/暂停
     if (diPlayBtn) {
       diPlayBtn.addEventListener('click', function(e){
         e.stopPropagation();
@@ -2125,17 +2190,14 @@ img{display:block;max-width:100%;}
       });
     }
 
-    // 点击背景遮罩关闭灵动岛
     if (diOverlay) {
       diOverlay.addEventListener('click', toggleIsland);
     }
 
-    // ESC 关闭
     document.addEventListener('keydown', function(e) {
       if (e.key === 'Escape' && islandOpen) toggleIsland();
     });
 
-    // 页面原有的右侧卡片播放按钮
     if (playBtn) {
       playBtn.addEventListener('click', toggle);
     }
@@ -2153,7 +2215,6 @@ img{display:block;max-width:100%;}
       if (timeCur) timeCur.textContent = curTimeStr;
       if (diTimeCur) diTimeCur.textContent = curTimeStr;
 
-      // 🔥 同步灵动岛进度条
       if (diProgressBar) diProgressBar.style.width = pct + '%';
     });
 
@@ -2394,7 +2455,7 @@ img{display:block;max-width:100%;}
     });
   })();
 
-  /* 10. 汉堡菜单 */
+  /* 10. 汉堡菜单（移动端开左栏抽屉，桌面端开快捷菜单） */
   (function initMenu(){
     var btn     = $('#hamburgerBtn');
     var panel   = $('#menuPanel');
