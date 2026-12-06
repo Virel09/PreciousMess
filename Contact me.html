@@ -2,7 +2,7 @@
 <html lang="zh-CN" data-theme="dark" data-size="md">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0a0b">
 <title>Contact me — PRECIOUS MESS</title>
 <link rel="icon" type="image/x-icon" href="photo/favicon-v2.ico">
@@ -16,6 +16,9 @@
   --text:#c8c8d0;--text-bright:#eeeeF4;--text-dim:#90909b;--text-weak:#65656f;--accent:#8b1a1a;--accent-bright:#c23434;--accent-soft:rgba(139,26,26,.14);
   --topbar-bg:rgba(10,10,11,.88);--font-ui:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'PingFang SC','Microsoft YaHei',sans-serif;
   --font-mono:'Space Mono','SFMono-Regular',Consolas,'Courier New',monospace;--font-serif:'Cormorant Garamond',Georgia,'Songti SC',serif;--radius-sm:6px;--radius:10px;--topbar-h:56px;--sidebar-w:264px;--ease:cubic-bezier(.4,0,.2,1);
+  /* 👑 新增：底部导航高度变量 */
+  --bottomnav-h:56px;
+  --bottomnav-safe:calc(var(--bottomnav-h) + env(safe-area-inset-bottom, 0px));
 }
 html[data-size="lg"]{--fs-base:16.5px;--fs-brand:22px;}html[data-size="xl"]{--fs-base:18px;--fs-brand:24px;}
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
@@ -46,8 +49,13 @@ body.no-scroll{overflow:hidden;}a{color:inherit;text-decoration:none;}button{fon
 .diamond-btn:hover::before{transform:rotate(225deg);background:var(--accent-bright);}
 .diamond-btn.spin::before{transform:rotate(405deg);}
 .read-progress{position:absolute;left:0;right:0;bottom:-1px;height:2px;pointer-events:none;}.read-progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-bright));}
-.layout{max-width:1560px;margin:0 auto;padding:24px;display:grid;grid-template-columns:var(--sidebar-w) minmax(0,1fr);gap:28px;align-items:start;}
-.sidebar{position:sticky;top:calc(var(--topbar-h) + 24px);height:calc(100vh - var(--topbar-h) - 48px);min-height:460px;display:flex;flex-direction:column;padding:24px 18px 18px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);}
+
+/* 👑 修改：底部留白避开导航 */
+.layout{max-width:1560px;margin:0 auto;padding:24px;padding-bottom:calc(24px + var(--bottomnav-safe) + 16px);display:grid;grid-template-columns:var(--sidebar-w) minmax(0,1fr);gap:28px;align-items:start;}
+
+/* 👑 修改：高度减去底栏高度，防止重叠 */
+.sidebar{position:sticky;top:calc(var(--topbar-h) + 24px);height:calc(100vh - var(--topbar-h) - 48px - var(--bottomnav-safe));min-height:460px;display:flex;flex-direction:column;padding:24px 18px 18px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);}
+
 .sidebar-scroll{flex:1;min-height:0;overflow-y:auto;padding-right:2px;scrollbar-width:thin;scrollbar-color:var(--accent) transparent;}.brand{font-size:var(--fs-brand);font-weight:600;line-height:1.3;color:var(--text-bright);}
 .brand span{display:block;margin-top:8px;color:var(--text-weak);font-family:var(--font-mono);font-size:var(--fs-5);font-weight:400;letter-spacing:.16em;text-transform:uppercase;}
 .brand-rule{height:1px;margin:20px 0;background:var(--line);}.side-nav{list-style:none;display:flex;flex-direction:column;gap:2px;}
@@ -110,7 +118,9 @@ body.no-scroll{overflow:hidden;}a{color:inherit;text-decoration:none;}button{fon
 .menu-panel.active{opacity:1;visibility:visible;transform:translateY(0);}.menu-item{display:flex;align-items:center;gap:10px;height:44px;padding:0 16px;border-bottom:1px solid var(--line-soft);color:var(--text-dim);font-size:var(--fs-2);transition:background .16s var(--ease),color .16s var(--ease);}
 .menu-item:last-child{border-bottom:0;}.menu-item:hover{background:var(--surface-2);color:var(--text-bright);}.menu-item[aria-current="page"]{background:var(--accent-soft);color:var(--accent-bright);}
 .overlay{position:fixed;inset:0;z-index:108;background:rgba(0,0,0,.6);opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s;}.overlay.active{opacity:1;visibility:visible;}
-.back-to-top{position:fixed;right:26px;bottom:26px;z-index:95;width:46px;height:46px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;background:var(--surface-2);opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity .28s var(--ease),transform .28s var(--ease),visibility .28s,border-color .2s var(--ease),background .2s var(--ease);}
+
+/* 👑 修改：回到顶部避开底栏 */
+.back-to-top{position:fixed;right:26px;bottom:calc(var(--bottomnav-h) + 20px + env(safe-area-inset-bottom, 0px));z-index:95;width:46px;height:46px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;background:var(--surface-2);opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity .28s var(--ease),transform .28s var(--ease),visibility .28s,border-color .2s var(--ease),background .2s var(--ease);}
 .back-to-top.show{opacity:1;visibility:visible;transform:translateY(0);}
 .back-to-top:hover{border-color:var(--accent);background:var(--surface-3);}
 .back-to-top .ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);}
@@ -120,17 +130,72 @@ body.no-scroll{overflow:hidden;}a{color:inherit;text-decoration:none;}button{fon
 .back-to-top .arrow{position:relative;width:18px;height:18px;fill:none;stroke:var(--text-dim);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:stroke .2s var(--ease);}
 .back-to-top:hover .arrow{stroke:var(--accent-bright);}
 
-@media(max-width:1280px){.layout{gap:20px;padding:20px;}}
+/* ============================================================
+   👑 新增：底部导航样式 (实色不透明，限死尺寸)
+   ============================================================ */
+.bottom-nav{
+  position:fixed;
+  left:0;right:0;bottom:0;
+  z-index:96;
+  background:var(--bg); /* 纯黑实色 */
+  border-top:1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.bottom-nav-inner{
+  max-width:760px;
+  margin:0 auto;
+  display:flex;
+  width:100%;
+}
+.bottom-nav-item{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:3px;
+  height:56px;
+  font-family:var(--font-mono);
+  font-size:11px;
+  letter-spacing:.08em;
+  color:var(--text-weak);
+  transition:color .2s var(--ease);
+  -webkit-tap-highlight-color:transparent;
+}
+/* 👑 强行限制 SVG 大小，防止变成黑块撑爆全屏 */
+.bottom-nav-item svg{
+  width:20px !important;
+  height:20px !important;
+  max-width:20px !important;
+  max-height:20px !important;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.8;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  transition:stroke .2s var(--ease);
+}
+.bottom-nav-item:hover{color:var(--text-dim);}
+.bottom-nav-item.active{color:var(--accent-bright);}
+.bottom-nav-item.active svg{stroke:var(--accent-bright);}
+
+@media(max-width:1280px){.layout{gap:20px;padding:20px;padding-bottom:calc(20px + var(--bottomnav-safe) + 16px);}}
 @media(max-width:900px){.font-level{display:none;}}
 @media(max-width:1024px){
   .hamburger{display:flex;}
-  .layout{grid-template-columns:minmax(0,1fr);padding:16px;gap:16px;}
-  .sidebar{position:fixed;top:0;left:0;bottom:0;z-index:110;width:280px;height:100vh;max-height:none;min-height:0;border:0;border-right:1px solid var(--line);border-radius:0;transform:translateX(-100%);transition:transform .3s var(--ease);}
+  .layout{grid-template-columns:minmax(0,1fr);padding:16px;padding-bottom:calc(16px + var(--bottomnav-safe) + 16px);gap:16px;}
+  .sidebar{position:fixed;top:0;left:0;bottom:0;z-index:110;width:280px;height:100vh;max-height:none;min-height:0;border:0;border-right:1px solid var(--line);border-radius:0;transform:translateX(-100%);transition:transform .3s var(--ease);padding-bottom:calc(18px + env(safe-area-inset-bottom, 0px));}
   .sidebar.open{transform:translateX(0);}.menu-panel{display:none;}
   .main{max-width:none;margin:0;}
 }
 @media(max-width:760px){
-  .topbar-inner{padding:0 14px;gap:8px;}.hero{padding:36px 16px 30px;}.hero-mark{display:none;}.hero-title{letter-spacing:.1em;padding-left:.1em;}.marquee-text{font-size:var(--fs-5);letter-spacing:.14em;}.site-footer{justify-content:center;text-align:center;}.back-to-top{right:16px;bottom:16px;}
+  .topbar-inner{padding:0 14px;gap:8px;}
+  .hero{padding:36px 16px 30px;}
+  .hero-mark{display:none;}
+  .hero-title{letter-spacing:.1em;padding-left:.1em;}
+  .marquee-text{font-size:var(--fs-5);letter-spacing:.14em;}
+  .site-footer{justify-content:center;text-align:center;}
+  .back-to-top{right:16px;}
   .donate-grid { gap: 20px; }
 }
 @media(max-width:560px){.music-btn{padding:0 11px;}.music-btn .label{display:none;}}
@@ -218,7 +283,6 @@ body.no-scroll{overflow:hidden;}a{color:inherit;text-decoration:none;}button{fon
         <!-- QQ -->
         <div class="contact-item">
           <div class="contact-icon">
-            <!-- 极简暗黑版企鹅 SVG -->
             <svg viewBox="0 0 24 24">
               <path d="M12 2C8.5 2 6 5 6 9c0 2 .5 4 1 5-1.5 1-2 2.5-2 4 0 1.5 1 2 2 2h10c1 0 2-.5 2-2 0-1.5-.5-3-2-4 .5-1 1-3 1-5 0-4-2.5-7-6-7z"></path>
               <circle cx="9.5" cy="8" r="1" fill="currentColor" stroke="none"></circle>
@@ -236,7 +300,6 @@ body.no-scroll{overflow:hidden;}a{color:inherit;text-decoration:none;}button{fon
         <!-- 网易云音乐 -->
         <div class="contact-item">
           <div class="contact-icon">
-            <!-- 极简暗黑版网易云 SVG -->
             <svg viewBox="0 0 24 24">
               <circle cx="12" cy="12" r="10"></circle>
               <path d="M13 7v8a3 3 0 1 1-3-3v-2"></path>
@@ -256,7 +319,7 @@ body.no-scroll{overflow:hidden;}a{color:inherit;text-decoration:none;}button{fon
       <span class="card-kicker"><b>02</b> / SUPPORT</span>
       <h2>Donate</h2>
       <div class="intro-text">
-        <p></p>如果这个站点曾给你带来过片刻的安慰、快乐或是共鸣，你可以选择对它捐赠。在这里，一点心意也将被记住，我会在下面展示你的名字。你的每一份支持，都是我继续维护和创作“珍贵的混乱”的动力。
+        <p>如果这个站点曾给你带来过片刻的安慰、快乐或是共鸣，你可以选择对它捐赠。在这里，一点心意也将被记住，我会在下面展示你的名字。你的每一份支持，都是我继续维护和创作“珍贵的混乱”的动力。</p>
       </div>
       <div class="donate-grid">
         <div class="donate-item">
@@ -293,6 +356,8 @@ body.no-scroll{overflow:hidden;}a{color:inherit;text-decoration:none;}button{fon
   <a href="https://www.baolywang666.com/more-and-more/" class="menu-item" target="_blank" rel="noopener noreferrer">Feelings is so Fancy</a>
   <a href="Contact me.html" class="menu-item" aria-current="page">Contact me</a>
 </nav>
+
+<!-- 👑 底部导航 -->
 <nav class="bottom-nav" aria-label="底部导航">
   <div class="bottom-nav-inner">
     <a class="bottom-nav-item" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg><span>主页</span></a>

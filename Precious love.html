@@ -2,7 +2,7 @@
 <html lang="zh-CN" data-theme="dark" data-size="md">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0a0b">
 <title>Precious love — PRECIOUS MESS</title>
 <link rel="icon" type="image/x-icon" href="photo/favicon-v2.ico">
@@ -59,6 +59,10 @@
   --sidebar-w:264px;
   --rightbar-w:340px;
   --ease:cubic-bezier(.4,0,.2,1);
+
+  /* 👑 底部导航高度变量 */
+  --bottomnav-h:56px;
+  --bottomnav-safe:calc(var(--bottomnav-h) + env(safe-area-inset-bottom, 0px));
 }
 
 html[data-size="lg"]{
@@ -254,12 +258,14 @@ img{display:block;max-width:100%;}
 .read-progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-bright));transition:width .1s linear;}
 
 /* ============================================================
-   LAYOUT
+   LAYOUT（👑 底部留白避开导航）
    ============================================================ */
 .layout{
   max-width:1560px;
   margin:0 auto;
   padding:24px;
+  /* 👑 修复：给底部导航留出空间，防止被遮挡 */
+  padding-bottom: calc(24px + var(--bottomnav-safe) + 16px);
   display:grid;
   grid-template-columns:var(--sidebar-w) minmax(0,1fr);
   gap:28px;
@@ -270,7 +276,8 @@ img{display:block;max-width:100%;}
 .sidebar{
   position:sticky;
   top:calc(var(--topbar-h) + 24px);
-  height:calc(100vh - var(--topbar-h) - 48px);
+  /* 👑 修复：高度减去底部导航的高度，防止被底栏压住重叠 */
+  height:calc(100vh - var(--topbar-h) - 48px - var(--bottomnav-safe));
   min-height:460px;
   display:flex;
   flex-direction:column;
@@ -743,11 +750,12 @@ img{display:block;max-width:100%;}
 .site-footer a:hover { color: var(--accent-bright); }
 
 /* ============================================================
-   BACK TO TOP
+   BACK TO TOP（👑 位置上移避开底栏）
    ============================================================ */
 .back-to-top{
   position:fixed;
-  right:26px;bottom:26px;
+  right:26px;
+  bottom:calc(var(--bottomnav-h) + 20px + env(safe-area-inset-bottom, 0px));
   width:46px;height:46px;
   display:grid;place-items:center;
   background:var(--surface-2);
@@ -866,10 +874,59 @@ img{display:block;max-width:100%;}
 .lightbox-close:hover{background:rgba(255,255,255,.1);border-color:#fff;color:#fff;}
 
 /* ============================================================
+   👑 新增：底部导航样式 (实色不透明，限死尺寸)
+   ============================================================ */
+.bottom-nav{
+  position:fixed;
+  left:0;right:0;bottom:0;
+  z-index:96;
+  background:var(--bg); /* 纯黑实色 */
+  border-top:1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.bottom-nav-inner{
+  max-width:760px;
+  margin:0 auto;
+  display:flex;
+  width:100%;
+}
+.bottom-nav-item{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:3px;
+  height:56px;
+  font-family:var(--font-mono);
+  font-size:11px;
+  letter-spacing:.08em;
+  color:var(--text-weak);
+  transition:color .2s var(--ease);
+  -webkit-tap-highlight-color:transparent;
+}
+/* 👑 强行限制 SVG 大小，防止变成黑块撑爆全屏 */
+.bottom-nav-item svg{
+  width:20px !important;
+  height:20px !important;
+  max-width:20px !important;
+  max-height:20px !important;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.8;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  transition:stroke .2s var(--ease);
+}
+.bottom-nav-item:hover{color:var(--text-dim);}
+.bottom-nav-item.active{color:var(--accent-bright);}
+.bottom-nav-item.active svg{stroke:var(--accent-bright);}
+
+/* ============================================================
    RESPONSIVE
    ============================================================ */
 @media (max-width:1280px){
-  .layout{gap:20px;padding:20px;}
+  .layout{gap:20px;padding:20px;padding-bottom:calc(20px + var(--bottomnav-safe) + 16px);}
 }
 @media (max-width:1024px){
   .hamburger{display:flex;}
@@ -885,9 +942,10 @@ img{display:block;max-width:100%;}
     transform:translateX(-100%);
     transition:transform .3s var(--ease);
     z-index:110;
+    padding-bottom:calc(18px + env(safe-area-inset-bottom, 0px));
   }
   .sidebar.open{transform:translateX(0);}
-  .layout{grid-template-columns:minmax(0,1fr);padding:16px;gap:16px;}
+  .layout{grid-template-columns:minmax(0,1fr);padding:16px;padding-bottom:calc(16px + var(--bottomnav-safe) + 16px);gap:16px;}
   .menu-panel{display:none;}
 }
 @media (max-width:900px){
@@ -915,7 +973,7 @@ img{display:block;max-width:100%;}
   .hero-mark{display:none;}
   .hero-title{letter-spacing:.1em;padding-left:.1em;}
   .site-footer{justify-content:center;text-align:center;}
-  .back-to-top{right:16px;bottom:16px;}
+  .back-to-top{right:16px;}
   .music-btn{padding:0 12px;}
   .slider-item { width: 280px; }
   .slider-btn { display: none; }
@@ -1139,6 +1197,7 @@ img{display:block;max-width:100%;}
   <a href="Contact me.html" class="menu-item">Contact me</a>
 </nav>
 
+<!-- 👑 底部导航 -->
 <nav class="bottom-nav" aria-label="底部导航">
   <div class="bottom-nav-inner">
     <a class="bottom-nav-item" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg><span>主页</span></a>
