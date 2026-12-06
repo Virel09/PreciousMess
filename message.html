@@ -2,7 +2,7 @@
 <html lang="zh-CN" data-theme="dark" data-size="md">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0a0b">
 <title>LEAVE A MESSAGE — PRECIOUS MESS</title>
 <link rel="icon" type="image/x-icon" href="photo/favicon-v2.ico">
@@ -58,6 +58,10 @@
   --topbar-h:56px;
   --sidebar-w:264px;
   --ease:cubic-bezier(.4,0,.2,1);
+
+  /* 👑 新增：底部导航高度变量 */
+  --bottomnav-h:56px;
+  --bottomnav-safe:calc(var(--bottomnav-h) + env(safe-area-inset-bottom, 0px));
 }
 
 html[data-size="lg"]{ --fs-base:16.5px; --fs-card-title:23px; --fs-brand:22px; }
@@ -246,12 +250,14 @@ html[data-theme="light"] .scanline{display:none;}
 .read-progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-bright));transition:width .1s linear;}
 
 /* ============================================================
-   LAYOUT
+   LAYOUT（👑 底部留白避开导航）
    ============================================================ */
 .layout{
   max-width:1560px;
   margin:0 auto;
   padding:24px;
+  /* 👑 修复：给底部导航留出空间，防止被遮挡 */
+  padding-bottom: calc(24px + var(--bottomnav-safe) + 16px);
   display:grid;
   grid-template-columns:var(--sidebar-w) minmax(0,1fr);
   gap:28px;
@@ -262,7 +268,8 @@ html[data-theme="light"] .scanline{display:none;}
 .sidebar{
   position:sticky;
   top:calc(var(--topbar-h) + 24px);
-  height:calc(100vh - var(--topbar-h) - 48px);
+  /* 👑 修复：高度减去底部导航的高度，防止被底栏压住重叠 */
+  height:calc(100vh - var(--topbar-h) - 48px - var(--bottomnav-safe));
   min-height:460px;
   display:flex;
   flex-direction:column;
@@ -626,7 +633,7 @@ html[data-theme="light"] .scanline{display:none;}
 .forum-post {
   display: flex;
   gap: 20px;
-  align-items: center; /* 垂直居中，让内容与上下分割线距离相等 */
+  align-items: center;
   padding-top: 32px;
   padding-bottom: 32px;
   border-bottom: 1px solid var(--line-soft);
@@ -658,7 +665,6 @@ html[data-theme="light"] .scanline{display:none;}
   border-radius: 50%;
   z-index: 1;
 }
-/* 修复：默认头像身体贴底 */
 .forum-avatar-wrap::after {
   content: '';
   position: absolute;
@@ -673,14 +679,14 @@ html[data-theme="light"] .scanline{display:none;}
 .forum-avatar-wrap.master-avatar { background: transparent; border-color: var(--accent); }
 
 .forum-sidebar-name {
-  font-size: var(--fs-3); /* 字体调大 */
+  font-size: var(--fs-3);
   color: var(--text);
   font-weight: 500;
   text-align: center;
   word-break: break-all;
 }
 .forum-sidebar-floor {
-  font-size: var(--fs-4); /* 字体调大 */
+  font-size: var(--fs-4);
   color: var(--text-weak);
   background: var(--surface-2);
   padding: 2px 8px;
@@ -701,8 +707,8 @@ html[data-theme="light"] .scanline{display:none;}
   border: 1px solid var(--line-soft);
   border-left: 2px solid var(--line);
   border-radius: var(--radius-sm);
-  padding: 16px 20px; /* 增加一点内边距配合大字体 */
-  width: 100%; /* 👑 修复：让气泡撑满整行，使得新评论看起来另起一行，更完整 */
+  padding: 16px 20px;
+  width: 100%;
   max-width: 100%;
   transition: border-color .2s;
 }
@@ -711,7 +717,7 @@ html[data-theme="light"] .scanline{display:none;}
   border-left-color: var(--accent);
 }
 .forum-text {
-  font-size: var(--fs-0); /* 字体调大至基准字号 15px */
+  font-size: var(--fs-0);
   color: var(--text-dim);
   line-height: 1.8;
   word-break: break-word;
@@ -728,7 +734,7 @@ html[data-theme="light"] .scanline{display:none;}
 }
 .forum-time {
   font-family: var(--font-mono);
-  font-size: var(--fs-4); /* 字体调大 */
+  font-size: var(--fs-4);
   color: var(--text-weak);
 }
 .forum-actions { display: flex; gap: 8px; }
@@ -736,9 +742,9 @@ html[data-theme="light"] .scanline{display:none;}
   background: transparent;
   border: 1px solid var(--line);
   color: var(--text-dim);
-  padding: 4px 12px; /* 稍微加大按钮 */
+  padding: 4px 12px;
   border-radius: 4px;
-  font-size: var(--fs-4); /* 字体调大 */
+  font-size: var(--fs-4);
   transition: all .2s;
 }
 .forum-action-btn:hover {
@@ -747,10 +753,11 @@ html[data-theme="light"] .scanline{display:none;}
   background: var(--accent-soft);
 }
 
-/* 回到顶部按钮 */
+/* 回到顶部按钮（👑 位置修改避开底栏） */
 .msg-scroll-top {
   position: fixed;
-  right: 26px; bottom: 84px;
+  right: 26px; 
+  bottom: calc(var(--bottomnav-h) + 20px + env(safe-area-inset-bottom, 0px));
   width: 46px; height: 46px;
   display: grid;
   place-items: center;
@@ -843,10 +850,59 @@ html[data-theme="light"] .scanline{display:none;}
 .overlay.active{opacity:1;visibility:visible;}
 
 /* ============================================================
-   RESPONSIVE (保持不变)
+   👑 新增：底部导航样式 (实色不透明，限死尺寸)
+   ============================================================ */
+.bottom-nav{
+  position:fixed;
+  left:0;right:0;bottom:0;
+  z-index:96;
+  background:var(--bg); /* 纯黑实色 */
+  border-top:1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.bottom-nav-inner{
+  max-width:760px;
+  margin:0 auto;
+  display:flex;
+  width:100%;
+}
+.bottom-nav-item{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:3px;
+  height:56px;
+  font-family:var(--font-mono);
+  font-size:11px;
+  letter-spacing:.08em;
+  color:var(--text-weak);
+  transition:color .2s var(--ease);
+  -webkit-tap-highlight-color:transparent;
+}
+/* 👑 强行限制 SVG 大小，防止变成黑块撑爆全屏 */
+.bottom-nav-item svg{
+  width:20px !important;
+  height:20px !important;
+  max-width:20px !important;
+  max-height:20px !important;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.8;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  transition:stroke .2s var(--ease);
+}
+.bottom-nav-item:hover{color:var(--text-dim);}
+.bottom-nav-item.active{color:var(--accent-bright);}
+.bottom-nav-item.active svg{stroke:var(--accent-bright);}
+
+/* ============================================================
+   RESPONSIVE
    ============================================================ */
 @media (max-width:1280px){
-  .layout{gap:20px;padding:20px;}
+  .layout{gap:20px;padding:20px; padding-bottom:calc(20px + var(--bottomnav-safe) + 16px);}
 }
 @media (max-width:1024px){
   .hamburger{display:flex;}
@@ -854,9 +910,10 @@ html[data-theme="light"] .scanline{display:none;}
     position:fixed; top:0;left:0;bottom:0; width:280px; height:100vh; max-height:none;
     border-radius:0; border:none; border-right:1px solid var(--line);
     transform:translateX(-100%); transition:transform .3s var(--ease); z-index:110;
+    padding-bottom:calc(18px + env(safe-area-inset-bottom, 0px)); /* 给抽屉加安全区 */
   }
   .sidebar.open{transform:translateX(0);}
-  .layout{grid-template-columns:minmax(0,1fr);padding:16px;gap:16px;}
+  .layout{grid-template-columns:minmax(0,1fr);padding:16px;gap:16px; padding-bottom:calc(16px + var(--bottomnav-safe) + 16px);}
   .menu-panel{display:none;}
 }
 @media (max-width:900px){
@@ -875,13 +932,12 @@ html[data-theme="light"] .scanline{display:none;}
   .hero-title{letter-spacing:.1em;padding-left:.1em;}
   .site-footer{justify-content:center;text-align:center;}
   .music-btn{padding:0 12px;}
-  .msg-scroll-top{right: 16px; bottom: 76px;}
+  .msg-scroll-top{right: 16px;}
 }
 @media (max-width:560px){
   .music-btn .label{display:none;}
   .music-btn{padding:0 11px;}
   
-  /* 手机端排版保持垂直排列，同时确保上下间距相等 */
   .forum-post { 
     flex-direction: column; 
     gap: 12px; 
@@ -1056,6 +1112,7 @@ html[data-theme="light"] .scanline{display:none;}
   <a href="Contact me.html" class="menu-item">Contact me</a>
 </nav>
 
+<!-- 👑 底部导航 -->
 <nav class="bottom-nav" aria-label="底部导航">
   <div class="bottom-nav-inner">
     <a class="bottom-nav-item" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg><span>主页</span></a>
@@ -1345,14 +1402,14 @@ html[data-theme="light"] .scanline{display:none;}
 
   function us(c) { if(ms) ms.innerHTML = '共 <span>' + c + '</span> 条留言'; }
   
-  // 👑 修复：增加类型判断，防止非字符串导致崩溃
+  // 增加类型判断，防止非字符串导致崩溃
   function eh(t){
     if(!t || typeof t !== 'string') return '';
     var m={'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'};
     return t.replace(/[&<>"']/g,function(x){ return m[x]; });
   }
 
-  // 👑 暴力时间解析器 (获取时间戳，用于严谨排序，防 NaN 崩溃)
+  // 暴力时间解析器 (获取时间戳，用于严谨排序，防 NaN 崩溃)
   function getTimeNum(str) {
     if (!str) return 0;
     str = String(str);
@@ -1372,7 +1429,7 @@ html[data-theme="light"] .scanline{display:none;}
     return isNaN(t2) ? 0 : t2;
   }
 
-  // 👑 暴力时间格式化器 (显示用)
+  // 暴力时间格式化器 (显示用)
   function formatTime(str) {
     if (!str) return '刚刚';
     str = String(str);
@@ -1463,7 +1520,7 @@ html[data-theme="light"] .scanline{display:none;}
       } else {
         us(m.length);
         
-        // 🔥 排序：使用安全解析函数，从新到旧 (tB - tA)
+        // 排序：使用安全解析函数，从新到旧 (tB - tA)
         m.sort(function(a,b){ 
           var tA = getTimeNum(a.time || a.created_at);
           var tB = getTimeNum(b.time || b.created_at);
@@ -1471,7 +1528,7 @@ html[data-theme="light"] .scanline{display:none;}
         });
         
         m.forEach(function(msg, i){
-          // 🔥 楼层倒序：第一条是最大的楼层
+          // 楼层倒序：第一条是最大的楼层
           var fn = m.length - i;
           var un = (typeof msg.name === 'string' && msg.name.trim()) ? msg.name : '匿名用户';
           
