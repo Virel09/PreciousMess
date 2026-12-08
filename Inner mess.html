@@ -483,38 +483,117 @@ img{display:block;max-width:100%;}
 }
 
 /* ============================================================
-   👑 顶部目录区 (TOC) - 紧凑带空格版
+   👑 三合一控制面板 (文章/诗歌/更多)
    ============================================================ */
-.post-toc {
-  display: flex;
-  flex-direction: column; /* 竖着排列 */
-  gap: 12px;
-  padding: 20px 24px;
-  background: var(--surface-2);
-  border: 1px dashed var(--line);
+.triple-panel {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 20px;
+  margin-top: 24px;
+  margin-bottom: 24px;
+  align-items: stretch;
+}
+@media(max-width: 900px) {
+  .triple-panel {
+    grid-template-columns: 1fr;
+  }
+}
+.panel-box {
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: var(--radius);
-  font-family: var(--font-ui);
-  font-size: var(--fs-0); /* 默认字体 */
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
-.toc-group {
-  display: block;
-  line-height: 1.8;
-}
-.toc-group-name {
-  color: var(--text-bright);
-  font-weight: 500;
-  margin-right: 6px; /* 名字和数字之间空一格 */
-}
-.toc-link {
-  color: var(--accent-bright);
-  text-decoration: none;
+.panel-title {
   font-family: var(--font-mono);
-  transition: color 0.2s;
-  margin-right: 4px; /* 数字之间空一格 */
+  font-size: var(--fs-3);
+  color: var(--accent-bright);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border-bottom: 1px dashed var(--line-soft);
+  padding-bottom: 10px;
+  margin-bottom: 4px;
 }
-.toc-link:hover {
+
+/* 左侧：文章 TOC */
+.left-box .post-toc {
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  font-size: var(--fs-2);
+  gap: 10px;
+}
+.left-box .toc-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px;
+}
+.left-box .toc-group-name {
+  font-size: var(--fs-3);
+  font-weight: 600;
+  color: var(--text-bright);
+}
+/* 👑 文章数字强制变红 */
+.left-box .toc-link {
+  font-size: var(--fs-3);
+  color: var(--accent-bright) !important;
+}
+.left-box .toc-link:hover {
+  color: #fff !important;
+  text-decoration: underline;
+}
+
+/* 中间：诗歌目录 */
+.mid-box {
+  justify-content: flex-start;
+}
+.mid-box .poetry-nav-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 0;
+}
+.mid-box .poetry-main-title {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: var(--fs-card-title);
+  color: var(--text-bright);
+  line-height: 1.3;
+}
+/* 👑 只有 The Rest 可点击跳转 */
+.mid-box .poetry-sub-link {
+  font-family: var(--font-mono);
+  font-size: var(--fs-3);
+  color: var(--accent-bright);
+  letter-spacing: 0.1em;
+  text-decoration: none;
+  transition: color 0.2s;
+  display: inline-block;
+}
+.mid-box .poetry-sub-link:hover {
   color: #fff;
   text-decoration: underline;
+}
+
+/* 右侧：更多 */
+.right-box {
+  justify-content: center;
+}
+/* 👑 箭头移到右边 */
+.right-box .more-content-btn {
+  width: 100%;
+  height: 100%;
+  min-height: 80px;
+  flex-direction: row;
+  gap: 12px;
+}
+.right-box .more-content-btn .icon {
+  font-size: 20px;
 }
 
 /* ============================================================
@@ -602,6 +681,16 @@ img{display:block;max-width:100%;}
 }
 .post-content p { margin-bottom: 14px; }
 .post-content p:last-child { margin-bottom: 0; }
+
+/* 诗歌特殊排版 */
+.poetry-content {
+  white-space: pre-wrap;
+  font-family: var(--font-serif);
+  font-size: calc(var(--fs-0) + 1px);
+  line-height: 1.85;
+  color: var(--text);
+  letter-spacing: .02em;
+}
 
 /* 签名 */
 .post-signature {
@@ -1095,7 +1184,7 @@ img{display:block;max-width:100%;}
       没有找到匹配的内容 —— 换个关键词试试。
     </div>
 
-    <!-- 论坛帖子列表 -->
+    <!-- 帖子列表 -->
     <div class="post-list" id="postList">
       
       <!-- 🟢 置顶帖 -->
@@ -1110,19 +1199,143 @@ img{display:block;max-width:100%;}
           <div class="post-content">
             <p>在这里，此时此刻。给你所有我想告诉你的那些事。我脑子里转的……我白天不说出口的那些，我半夜醒了突然想到的那些。</p>
           </div>
-          <!-- 新增：跳转到更多内容 -->
-          <div style="margin-top: 16px; border-top: 1px dashed var(--line); padding-top: 20px;">
-            <a href="Messy piece.html" class="more-content-btn">
-              more and more <span style="font-size: 16px;">↗</span>
-            </a>
-          </div>
         </div>
       </article>
 
-      <!-- 👑 目录区：放在置顶下方 -->
-      <nav class="post-toc" id="postToc" aria-label="文章目录">
-        <!-- JS 自动生成 -->
-      </nav>
+      <!-- 👑 三合一控制面板 (文章 / 诗歌 / 更多) -->
+      <div class="triple-panel">
+        <!-- 左：文章目录 -->
+        <div class="panel-box left-box">
+          <div class="panel-title">INNER MESS</div>
+          <nav class="post-toc" id="postToc" aria-label="文章目录">
+            <!-- JS 自动生成 -->
+          </nav>
+        </div>
+
+        <!-- 中：诗歌目录 -->
+        <div class="panel-box mid-box">
+          <div class="panel-title">POETRY</div>
+          <div class="poetry-nav-wrapper">
+            <span class="poetry-main-title">Wheat wave</span>
+            <a href="#poem-1" class="poetry-sub-link">- The Rest</a>
+          </div>
+        </div>
+
+        <!-- 右：更多 -->
+        <div class="panel-box right-box">
+          <div class="panel-title">MORE</div>
+          <a href="Messy piece.html" class="more-content-btn">
+            more and more <span class="icon">↗</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- 👑 诗歌正文 (id="poem-1") -->
+      <article class="post" data-id="poem-1" id="poem-1">
+        <div class="post-main">
+          <div class="post-meta">
+            <span class="post-author" style="color: var(--text-weak);">Poetry</span>
+          </div>
+          <h2 class="post-title" style="font-family: var(--font-serif); font-style: italic; font-size: 28px;">Wheat wave <span style="font-family: var(--font-mono); font-style: normal; font-size: 14px; font-weight: normal; color: var(--text-dim); display: block; margin-top: 8px;">- The Rest</span></h2>
+          <div class="post-content poetry-content">Go home, come home.
+Change your shoes, knock off the soil.
+Take off your clothes, shake off the dust.
+
+Sit down, then lie down.
+Cover yourself with the quilt. It's white.
+So soft, so warm.
+The fire is burning.
+Another one.
+
+Don't go.
+Come home.
+The distant mountains.
+Birds fly past the valley bottom,
+circling. Opening their mouths.
+Snatching one away. And another.
+
+Go ahead, with me,
+take a leap.
+Are you a good child?
+Go forward, lie down.
+It's beginning to turn red.
+
+A huge kingdom,
+shadowed by a hand.
+Today at the valley bottom, another is added.
+It falls down, birds are pecking at it.
+Is it warm? The body is burning.
+Are you happy? The heart is melting.
+Is it you?
+You are a good child.
+Am I one too?
+
+People at the bottom of the valley,
+wave after wave.
+The eyes in the sky, are you watching?
+
+Birds carry me flying, flying past the valley.
+People at the bottom of the valley,
+sit down, then lie down again.
+The birds cover you with a quilt.
+It's red.
+How warm.
+
+A cut across the hand.
+Does it hurt? It doesn't hurt anymore.
+The body is growing lazy.
+Close your eyes.
+Become a good child,
+with me.
+Go ahead. Jump down.
+
+Birds carry the heads.
+Falling down—
+splashing up water.
+Red fire, burning it all away.
+Unfaithful lies, all dissipate.
+
+What remains,
+is it still you?
+What doesn't remain,
+is all you.</div>
+
+          <!-- 👑 补齐操作栏 -->
+          <div class="post-actions">
+            <button class="action-btn like-btn">
+              <svg viewBox="0 0 24 24"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>
+              <span class="like-count">0</span>
+            </button>
+            
+            <button class="action-btn toggle-comments">
+              <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              <span class="comment-text">0 Comments</span>
+            </button>
+
+            <button class="action-btn bookmark-btn" aria-label="收藏">
+              <svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+            </button>
+
+            <button class="action-btn share-btn" aria-label="分享">
+              <svg viewBox="0 0 24 24"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- 👑 补齐评论区 -->
+        <div class="comments-section">
+          <div class="comment-input-box">
+            <div class="comment-row">
+              <input type="text" class="c-name" placeholder="昵称 (可选)">
+            </div>
+            <div class="comment-row">
+              <input type="text" class="c-input" placeholder="写点什么...">
+              <button class="c-submit">发送</button>
+            </div>
+          </div>
+          <div class="comment-list"></div>
+        </div>
+      </article>
 
       <!-- 👑 最新帖子 (11.30 血肉与混凝土 02) -->
       <article class="post" data-id="post-10" data-searchable>
@@ -1173,7 +1386,7 @@ img{display:block;max-width:100%;}
         </div>
       </article>
 
-      <!-- 👑 帖子 (11.11 纸02) -->
+      <!-- 👑 帖子 (11.11 在绝望之巅02) -->
       <article class="post" data-id="post-9" data-searchable>
         <div class="post-main">
           <div class="post-meta">
@@ -1181,7 +1394,8 @@ img{display:block;max-width:100%;}
             <span class="post-author">u/Virel09</span>
             <span class="post-time">2026.11.11</span>
           </div>
-          <h2 class="post-title">《一张轻飘飘的纸02》</h2>
+          <!-- 👑 修复核心：标题改为《在绝望之巅02》 -->
+          <h2 class="post-title">《在绝望之巅02》</h2>
           <div class="post-content">
             <p>现在的我写作变得愈发频繁了。在课上，在床上，混乱的东西一点点汇聚在我脑子里。一股强烈的冲动总是驱使我把这些东西写下来，随时随地。是什么驱使我？</p>
             <p>此刻的我是二月初的我，站在这里，是熟悉的味道，但又是陌生的环境。再次，我又被骗到了这里来，而这次却是我主动的，但我又有点后悔。一根根针扎在我身上，我的后背，我的手臂，又多了许多大小不一的针孔。或许它们过几天就会去掉结痂，但留下的孔印，刺心的痛感，并不会就此从我心中消去，而是如树根一样，深深地不停地生长。</p>
@@ -1552,7 +1766,8 @@ img{display:block;max-width:100%;}
             <span class="post-author">u/Virel09</span>
             <span class="post-time">2026.2.17</span>
           </div>
-          <h2 class="post-title">《一张轻飘飘的纸01》</h2>
+          <!-- 👑 修复核心：标题改为《在绝望之巅01》 -->
+          <h2 class="post-title">《在绝望之巅01》</h2>
           <div class="post-content">
             <p>你知道吗？当你坐在这银质椅子上时，你早晚会消失在上面。</p>
             <p>这里是人人都讨厌的地方，消毒水的气味，阴冷的氛围。但人们又渴望能在这里得到救助，妄想起死回生？他们只是在被控制。</p>
@@ -2393,9 +2608,10 @@ img{display:block;max-width:100%;}
 
     // 获取所有文章
     var allPosts = $$('.post');
-    // 过滤掉置顶帖
+    // 过滤掉置顶帖和诗歌
     var validPosts = allPosts.filter(function(p){
-      return p.getAttribute('data-id') !== 'post-pinned';
+      var id = p.getAttribute('data-id');
+      return id !== 'post-pinned' && id !== 'poem-1';
     });
 
     if (validPosts.length === 0) {
@@ -2418,7 +2634,6 @@ img{display:block;max-width:100%;}
       var num = '';
 
       if (match) {
-        // 👑 修复核心：name 必须 trim，否则《血肉与混凝土 02》里的空格会让它和《血肉与混凝土》分成两组，连载合并失效
         name = match[1].trim();
         num = match[2];
       } else {
