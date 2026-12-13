@@ -81,10 +81,7 @@ html{
 
 body{
   background-color:var(--bg);
-  background-image:
-    linear-gradient(var(--grid-line) 1px,transparent 1px),
-    linear-gradient(90deg,var(--grid-line) 1px,transparent 1px);
-  background-size:80px 80px;
+  background-image:none;
   background-attachment:fixed;
   color:var(--text);
   font-family:var(--font-ui);
@@ -1234,7 +1231,9 @@ img{display:block;max-width:100%;}
       <article class="post" data-id="poem-1" id="poem-1">
         <div class="post-main">
           <div class="post-meta">
-            <span class="post-author" style="color: var(--text-weak);">Poetry</span>
+            <img src="photo/touxiang1.jpg" alt="Avatar" class="post-avatar" onerror="this.style.display='none'">
+            <span class="post-author">u/Virel09</span>
+            <span class="post-time">2026.5.3</span>
           </div>
           <h2 class="post-title" style="font-family: var(--font-serif); font-style: italic; font-size: 28px;">Wheat wave <span style="font-family: var(--font-mono); font-style: normal; font-size: 14px; font-weight: normal; color: var(--text-dim); display: block; margin-top: 8px;">- The Rest</span></h2>
           <div class="post-content poetry-content">Go home, come home.
@@ -2600,7 +2599,42 @@ is all you.</div>
   })();
 
   /* ============================================================
-     12. 自动生成目录 (TOC) 逻辑
+     12. 按日期排序帖子和诗歌
+     ============================================================ */
+  (function initPostSorting(){
+    var postList = $('#postList');
+    var triplePanel = $('.triple-panel', postList);
+    if (!postList || !triplePanel) return;
+
+    var posts = $$('.post', postList).filter(function(post){
+      return post.getAttribute('data-id') !== 'post-pinned';
+    });
+
+    function getPostTimestamp(post) {
+      var time = $('.post-time', post);
+      var text = time ? time.textContent.trim() : '';
+      var match = text.match(/(\d{4})\.?(\d{1,2})\.?(\d{1,2})/);
+      if (!match) return -1;
+      return new Date(
+        parseInt(match[1], 10),
+        parseInt(match[2], 10) - 1,
+        parseInt(match[3], 10)
+      ).getTime();
+    }
+
+    posts.sort(function(a, b){
+      return getPostTimestamp(b) - getPostTimestamp(a);
+    });
+
+    var insertAfter = triplePanel;
+    posts.forEach(function(post){
+      postList.insertBefore(post, insertAfter.nextSibling);
+      insertAfter = post;
+    });
+  })();
+
+  /* ============================================================
+     13. 自动生成目录 (TOC) 逻辑
      ============================================================ */
   (function initTOC(){
     var tocContainer = $('#postToc');

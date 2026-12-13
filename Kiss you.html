@@ -77,10 +77,7 @@ html{
 
 body{
   background-color:var(--bg);
-  background-image:
-    linear-gradient(var(--grid-line) 1px,transparent 1px),
-    linear-gradient(90deg,var(--grid-line) 1px,transparent 1px);
-  background-size:80px 80px;
+  background-image:none;
   background-attachment:fixed;
   color:var(--text);
   font-family:var(--font-ui);
@@ -255,7 +252,6 @@ img{display:block;max-width:100%;}
   max-width:1560px;
   margin:0 auto;
   padding:24px;
-  /* 👑 修复：给底部导航留出空间，防止被遮挡 */
   padding-bottom: calc(24px + var(--bottomnav-safe) + 16px);
   display:grid;
   grid-template-columns:var(--sidebar-w) minmax(0,1fr);
@@ -267,7 +263,6 @@ img{display:block;max-width:100%;}
 .sidebar{
   position:sticky;
   top:calc(var(--topbar-h) + 24px);
-  /* 👑 修复：高度减去底部导航的高度，防止被底栏压住重叠 */
   height:calc(100vh - var(--topbar-h) - 48px - var(--bottomnav-safe));
   min-height:460px;
   display:flex;
@@ -437,6 +432,25 @@ img{display:block;max-width:100%;}
   margin-bottom: 60px;
   padding-top: 20px;
   border-top: 1px dashed var(--line);
+}
+
+/* 👑 置顶分类样式 */
+.pinned-category {
+  border-top: 2px solid var(--accent-bright);
+  background: linear-gradient(180deg, rgba(194,52,52,0.08) 0%, transparent 100%);
+  padding: 30px 24px;
+  border-radius: var(--radius);
+  margin-bottom: 40px;
+  box-shadow: 0 4px 20px rgba(139,26,26,0.1);
+  position: relative;
+}
+
+.pinned-category .category-title {
+  color: var(--accent-bright);
+}
+.pinned-category .link-item {
+  background: var(--surface-2);
+  border-color: var(--accent);
 }
 
 .category-title {
@@ -793,6 +807,15 @@ img{display:block;max-width:100%;}
       </div>
     </header>
 
+    <!-- Lovely human 置顶分类 -->
+    <section class="category-section pinned-category">
+      <h2 class="category-title">Lovely human—我崇拜着的人们</h2>
+      <div class="link-grid">
+        <a href="https://eivanwqf.com/index.html" target="_blank" class="link-item">Eivanwqf</a>
+        <a href="https://baoly666.com/" target="_blank" class="link-item">暴力王666</a>
+      </div>
+    </section>
+
     <!-- Surprise 分类 -->
     <section class="category-section">
       <h2 class="category-title surprise-title">Surprise</h2>
@@ -807,15 +830,7 @@ img{display:block;max-width:100%;}
         <a href="https://websitesfromhell.net/view/yyyyyyy.info-1069/" target="_blank" class="link-item">Websites from hell</a>
         <a href="http://www.acolumbinesite.com/" target="_blank" class="link-item">A columbine site</a>
         <a href="https://creativesociety.com/zh" target="_blank" class="link-item">Creative society</a>
-      </div>
-    </section>
-
-    <!-- Lovely human 分类 -->
-    <section class="category-section">
-      <h2 class="category-title">Lovely human—我崇拜着的人们</h2>
-      <div class="link-grid">
-        <a href="https://eivanwqf.com/index.html" target="_blank" class="link-item">Eivanwqf</a>
-        <a href="https://baoly666.com/" target="_blank" class="link-item">暴力王666</a>
+        <a href="https://alexander-wiseman.itch.io/fear-assessment" target="_blank" class="link-item">wiseman</a>
       </div>
     </section>
 
@@ -840,6 +855,7 @@ img{display:block;max-width:100%;}
         <a href="https://www.hifast.cn" target="_blank" class="link-item">快导航网</a>
         <a href="https://caigle.zcos.net/" target="_blank" class="link-item">废才工具箱</a>
         <a href="http://110.42.237.125:60401/" target="_blank" class="link-item">网盘搜索</a>
+        <a href="https://app-shop.cn/" target="_blank" class="link-item">生活创意屋</a>
       </div>
     </section>
 
@@ -854,6 +870,7 @@ img{display:block;max-width:100%;}
         <a href="https://www.tianya.net/index.html" target="_blank" class="link-item">天涯论坛</a>
         <a href="https://www.csdn.net/" target="_blank" class="link-item">CSDN</a>
         <a href="http://www.johnwatsonblog.co.uk" target="_blank" class="link-item">约翰华生的 blog</a>
+        <a href="https://yzy-twts.com/" target="_blank" class="link-item">YZY</a>
       </div>
     </section>
 
@@ -879,6 +896,8 @@ img{display:block;max-width:100%;}
         <a href="https://slowroads.io" target="_blank" class="link-item">Slow roads</a>
         <a href="https://aidn.jp/mikutap/" target="_blank" class="link-item">Miku tap</a>
         <a href="https://sans-simulator.github.io/c2-sans-fight/" target="_blank" class="link-item">Sans simulator</a>
+        <a href="https://facewitness.com/zh" target="_blank" class="link-item">Face Witness</a>
+        <a href="https://uquiz.com/" target="_blank" class="link-item">Trending Quizzes</a>
       </div>
     </section>
 
