@@ -1182,8 +1182,49 @@ input[type=range]::-moz-range-thumb { width:10px; height:10px; border:none; bord
       cover: "post/Take Me Away.jpg",
       src: "music/Take Me Away.mp3",
       netease: ""
+    },
+    {
+      id: 20,
+      title: "Dreaming",
+      artist: "Virel09",
+      cover: "post/Dreaming.jpg",
+      src: "music/Dreaming.mp3",
+      netease: ""
+    },
+    {
+      id: 21,
+      title: "Mornings",
+      artist: "Virel09",
+      cover: "post/Mornings.jpg",
+      src: "music/Mornings.mp3",
+      netease: ""
+    },
+    {
+      id: 22,
+      title: "If I Could Be You",
+      artist: "Virel09",
+      cover: "post/If I Could Be You.jpg",
+      src: "music/If I Could Be You.mp3",
+      netease: ""
+    },
+    {
+      id: 23,
+      title: "BIBLE X3",
+      artist: "Virel09",
+      cover: "post/BIBLE X3.jpg",
+      src: "music/BIBLE X3.mp3",
+      netease: ""
     }
   ];
+
+  function sortPlaylistByTitle(playlist) {
+    playlist.sort(function(a, b) {
+      return a.title.localeCompare(b.title, 'en', { sensitivity: 'base' });
+    });
+  }
+
+  sortPlaylistByTitle(playlist1);
+  sortPlaylistByTitle(playlist2);
 
   var playlists = {
     "1": playlist1,
@@ -1583,6 +1624,7 @@ input[type=range]::-moz-range-thumb { width:10px; height:10px; border:none; bord
 
       renderPlaylist();
       loadSong(0);
+      playSong();
     });
   });
 
@@ -1686,5 +1728,6 @@ input[type=range]::-moz-range-thumb { width:10px; height:10px; border:none; bord
 
 })();
 </script>
+<script src="skin-toggle.js"></script>
 </body>
 </html>
