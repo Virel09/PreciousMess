@@ -1,0 +1,1264 @@
+/* ============================================================
+   PRECIOUS MESS · Frutiger Aero Skin   (aero-skin.css)
+   ------------------------------------------------------------
+   👑 这是一张「外挂换皮」：只需要在每个页面 <head> 里
+      layout-calibration.css 之后多引一行 aero-skin.css 即可。
+   👑 不改任何内联样式、不改任何业务 JS（Worker / KV / MAGIC_ / 时间解析
+      / 点赞本地记录 / TOC / 画廊 / 灵动岛 全部原样保留）。
+   👑 壁纸文件：把 wallpaper 图放到站点根目录的 photo/aero-wallpaper.jpg。
+      没放也没事，下面有渐变兜底，只是没有照片壁纸而已。
+   ============================================================ */
+
+/* ------------------------------------------------------------
+   1. 设计令牌（Aero 色板 + 覆盖站点原有的 41 个变量）
+   ------------------------------------------------------------ */
+:root{
+  /* Aero 原色 */
+  --aero-sky-700:#123f86;
+  --aero-sky-600:#1a58b4;
+  --aero-sky-500:#1f6fd0;
+  --aero-sky-400:#3b8be8;
+  --aero-sky-300:#7db9f5;
+  --aero-sky-100:#e3f2ff;
+  --aero-grass-600:#478618;
+  --aero-grass-400:#8bc34a;
+  --aero-amber-600:#b9670f;
+  --aero-amber-400:#f2a13c;
+  --aero-teal-600:#0d6f7a;
+  --aero-teal-400:#2aa9b5;
+  --aero-rose-600:#b0486f;
+  --aero-rose-400:#e07ba0;
+  --aero-ink:#12263c;
+  --aero-ink-2:#2a4560;
+  --aero-ink-3:#456484;
+  --aero-ink-4:#7b97b0;
+  --aero-line:#a9c8e4;
+  --aero-line-2:#d5e6f5;
+
+  /* 窗口 / 任务栏 / 按钮的 Aero 渐变（对着参考图取色） */
+  --grad-aero-blue:linear-gradient(180deg,#bcdcff 0%,#69aaf5 10%,#2b73db 46%,#1d5bc2 52%,#3578df 100%);
+  --grad-aero-bar:linear-gradient(180deg,#73b8fb 0%,#3181e9 8%,#1d61cc 42%,#1754b7 55%,#2e75de 100%);
+  --grad-aero-btn:linear-gradient(180deg,#ffffff 0%,#e7f0f9 45%,#c4d6ea 52%,#d9e5f2 100%);
+  --grad-aero-btn-hover:linear-gradient(180deg,#ffffff 0%,#ddefff 50%,#bcdcf9 100%);
+  --grad-aero-primary:linear-gradient(180deg,#69aaf5 0%,#2b73db 48%,#1d5bc2 52%,#3578df 100%);
+  --grad-aero-glass:linear-gradient(180deg,rgba(255,255,255,.95) 0%,rgba(236,246,255,.90) 100%);
+  --aero-edge:0 0 0 1px rgba(122,172,224,.60), 0 10px 26px rgba(5,20,42,.20), inset 0 1px 0 #ffffff;
+  --aero-shadow-win:0 0 0 1px rgba(110,160,215,.65), 0 16px 40px rgba(5,20,42,.42), inset 0 1px 0 #ffffff;
+
+  /* 覆盖站点变量 —— 全站 41 个变量原地换色 */
+  --bg:#e8f3fd;
+  --grid-line:#d9e8f6;
+  --surface:#fbfdff;
+  --surface-2:#eef6fd;
+  --surface-3:#dcebf9;
+  --surface-hover:#cfe4f8;
+  --line:#a9c8e4;
+  --line-soft:#d5e6f5;
+  --text:#2a4560;
+  --text-bright:#12263c;
+  --text-dim:#456484;
+  --text-weak:#7b97b0;
+  --accent:#1f6fd0;
+  --accent-bright:#1a58b4;
+  --accent-soft:rgba(31,111,208,.12);
+  --topbar-bg:rgba(255,255,255,.80);
+  --shadow:0 0 0 1px rgba(110,160,215,.65), 0 16px 40px rgba(5,20,42,.42);
+  --card-shadow:0 0 0 1px rgba(122,172,224,.60), 0 10px 26px rgba(5,20,42,.20), inset 0 1px 0 #ffffff;
+  --like-color:#e0245e;
+  --bookmark-color:#b9670f;
+  --font-ui:"Trebuchet MS","Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+  --font-mono:"Cascadia Mono",Consolas,"SFMono-Regular",Menlo,Monaco,monospace;
+}
+
+/* ------------------------------------------------------------
+   2. 底座：壁纸 / 选区 / 滚动条 / 干掉扫描线
+   ------------------------------------------------------------ */
+html{background:#5aa9ea;}
+
+body{
+  color:var(--text) !important;
+  background-color:#8ec8f5 !important;
+  /* 👑 第一层是 photo/aero-wallpaper.jpg，第二层渐变只在图片缺失时兜底 */
+  background-image:url("photo/aero-wallpaper.jpg"),
+    linear-gradient(180deg,#1f6fd0 0%,#4fa1ee 30%,#a9d8fb 52%,#8bc34a 53%,#4c8f1f 100%) !important;
+  background-size:cover !important;
+  background-position:center center !important;
+  background-attachment:fixed !important;
+  background-repeat:no-repeat !important;
+  -webkit-font-smoothing:antialiased;
+}
+@media (max-width:760px){
+  body{background-attachment:scroll !important;background-position:center top !important;}
+}
+
+/* 👑 老站的黑客 CRT 扫描线在 Aero 下直接关掉（元素还在，只是不显示） */
+.scanline{display:none !important;}
+
+::selection{background:#7db9f5 !important;color:#08243f !important;}
+
+::-webkit-scrollbar{width:10px;height:10px;}
+::-webkit-scrollbar-track{background:rgba(255,255,255,.40) !important;}
+::-webkit-scrollbar-thumb{
+  background:linear-gradient(180deg,#7db9f5,#1f6fd0) !important;
+  border:2px solid #eaf4ff !important;
+  border-radius:8px !important;
+}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#3b8be8,#1a58b4) !important;}
+
+*{scrollbar-color:#3b8be8 rgba(255,255,255,.35);}
+
+/* ------------------------------------------------------------
+   3. 顶栏（XP 蓝色标题栏 + 玻璃按钮）
+   ------------------------------------------------------------ */
+.topbar{
+  background:var(--grad-aero-blue) !important;
+  border-bottom:1px solid #12408c !important;
+  box-shadow:0 3px 12px rgba(5,20,42,.30) !important;
+}
+/* 👑 标题栏顶部的一抹高光，就是 XP 窗口那个味道 */
+.topbar::after{
+  content:"";position:absolute;left:0;right:0;top:0;height:12px;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.42),rgba(255,255,255,0));
+}
+.topbar.scrolled{border-bottom-color:#0f3f8c !important;}
+
+.topbar-brand{color:#ffffff !important;text-shadow:0 1px 2px rgba(5,20,42,.55);}
+.topbar-brand:hover{color:#e8f4ff !important;}
+
+.hamburger{
+  border:1px solid rgba(255,255,255,.60) !important;
+  background:linear-gradient(180deg,rgba(255,255,255,.32),rgba(255,255,255,.10)) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.60) !important;
+}
+.hamburger span{background:#ffffff !important;}
+.hamburger:hover{border-color:#ffffff !important;background:rgba(255,255,255,.32) !important;}
+.hamburger:hover span{background:#ffffff !important;}
+
+.tool-btn{
+  color:#ffffff !important;
+  border-color:rgba(255,255,255,.55) !important;
+  background:linear-gradient(180deg,rgba(255,255,255,.30),rgba(255,255,255,.10)) !important;
+}
+.tool-btn:hover:not(:disabled){
+  border-color:#ffffff !important;
+  background:rgba(255,255,255,.34) !important;
+  color:#ffffff !important;
+}
+.font-group{
+  border:1px solid rgba(255,255,255,.55) !important;
+  background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,.08)) !important;
+}
+.font-group .tool-btn{border:none !important;background:transparent !important;}
+.font-level{color:#eaf5ff !important;}
+
+.music-btn{
+  color:#ffffff !important;
+  border:1px solid rgba(255,255,255,.60) !important;
+  background:linear-gradient(180deg,rgba(255,255,255,.30),rgba(255,255,255,.10)) !important;
+}
+.music-btn:hover{color:#ffffff !important;border-color:#ffffff !important;background:rgba(255,255,255,.34) !important;}
+/* 👑 正在播放时变成绿色「任务按钮」—— 跟参考图左下角那个绿色开始按钮一个色系 */
+.music-btn.playing{
+  color:#ffffff !important;
+  border-color:#ffffff !important;
+  background:linear-gradient(180deg,#a8e07a 0%,#5cb02c 50%,#3d8816 100%) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 1px 3px rgba(5,20,42,.35) !important;
+}
+
+.diamond-btn{
+  border:1px solid rgba(255,255,255,.60) !important;
+  background:linear-gradient(180deg,rgba(255,255,255,.30),rgba(255,255,255,.10)) !important;
+}
+.diamond-btn::before{background:#ffffff !important;}
+.diamond-btn:hover{border-color:#ffffff !important;background:rgba(255,255,255,.34) !important;}
+.diamond-btn:hover::before{background:#ffffff !important;}
+
+.online-indicator{color:#eaf5ff !important;text-shadow:0 1px 1px rgba(5,20,42,.45);}
+.online-dot{background:#9dff8a !important;box-shadow:0 0 8px #9dff8a !important;}
+
+.mobile-search-btn{
+  border:1px solid rgba(255,255,255,.60) !important;
+  background:linear-gradient(180deg,rgba(255,255,255,.30),rgba(255,255,255,.10)) !important;
+  color:#ffffff !important;
+}
+.mobile-search-btn:hover{border-color:#ffffff !important;color:#ffffff !important;}
+
+.read-progress-fill{background:linear-gradient(90deg,#9ed0ff,#ffffff) !important;}
+
+/* ------------------------------------------------------------
+   4. 侧栏 / 品牌 / 侧边导航
+   ------------------------------------------------------------ */
+.sidebar{
+  background:var(--grad-aero-glass) !important;
+  border:1px solid rgba(255,255,255,.90) !important;
+  border-radius:12px !important;
+  box-shadow:var(--aero-edge) !important;
+  -webkit-backdrop-filter:blur(12px) saturate(1.2) !important;
+  backdrop-filter:blur(12px) saturate(1.2) !important;
+}
+.brand{color:var(--aero-ink) !important;}
+.brand span{color:var(--aero-ink-4) !important;}
+.brand-rule{background:linear-gradient(90deg,#7db9f5,#1f6fd0) !important;height:2px !important;}
+.brand-rule::before{background:#ffffff !important;}
+
+.side-nav a{color:var(--aero-ink-2) !important;border-radius:6px !important;}
+.side-nav a:hover{background:linear-gradient(180deg,#eaf4ff,#cfe4f8) !important;color:var(--aero-ink) !important;}
+/* 👑 当前页 = 蓝色任务按钮 */
+.side-nav a.current{
+  background:linear-gradient(180deg,#69aaf5 0%,#2b73db 50%,#1d5bc2 100%) !important;
+  color:#ffffff !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 1px 2px rgba(5,20,42,.25) !important;
+}
+.side-nav a::before{background:#9bb9d4 !important;}
+.side-nav a:hover::before{background:var(--aero-sky-500) !important;}
+.side-nav a.current::before{background:#ffffff !important;}
+
+.side-foot{border-top:1px solid var(--aero-line-2) !important;color:var(--aero-ink-4) !important;}
+.side-foot .np{color:var(--aero-sky-600) !important;}
+
+/* 抽屉模式（<=1024px）恢复直角边 */
+@media (max-width:1024px){
+  .sidebar{border-radius:0 !important;border:none !important;border-right:1px solid var(--aero-line) !important;}
+}
+
+/* 遮罩 + 菜单面板 */
+.overlay{background:rgba(5,26,52,.45) !important;}
+.menu-panel{
+  background:linear-gradient(180deg,#fbfdff 0%,#e8f2fc 100%) !important;
+  border:1px solid var(--aero-line) !important;
+  box-shadow:var(--aero-shadow-win) !important;
+}
+.menu-panel .menu-item{color:var(--aero-ink-2) !important;border-bottom:1px solid var(--aero-line-2) !important;}
+.menu-panel .menu-item:hover{background:linear-gradient(180deg,#e3f2ff,#c9e2fa) !important;color:var(--aero-ink) !important;}
+.menu-panel .menu-item::before{background:#9bb9d4 !important;}
+.menu-panel .menu-item:hover::before{background:var(--aero-sky-500) !important;}
+
+/* ------------------------------------------------------------
+   5. 底部导航（XP 任务栏）
+   ------------------------------------------------------------ */
+.bottom-nav{
+  background:var(--grad-aero-bar) !important;
+  border-top:1px solid #a8d4ff !important;
+  box-shadow:0 -4px 16px rgba(5,20,42,.30) !important;
+}
+.bottom-nav-item{color:rgba(255,255,255,.82) !important;}
+.bottom-nav-item:hover{color:#ffffff !important;}
+.bottom-nav-item.active{
+  color:#ffffff !important;
+  background:rgba(255,255,255,.20) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 0 0 1px rgba(255,255,255,.28) !important;
+}
+.bottom-nav-item.active svg{stroke:#ffffff !important;}
+
+/* 回到顶部 / 留言板回到顶部（玻璃圆按钮） */
+.back-to-top,.msg-scroll-top{
+  background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(214,236,252,.94)) !important;
+  border:1px solid #ffffff !important;
+  box-shadow:0 0 0 1px rgba(120,170,220,.70),0 6px 18px rgba(5,20,42,.28) !important;
+  color:var(--aero-sky-600) !important;
+}
+.back-to-top:hover,.msg-scroll-top:hover{
+  background:linear-gradient(180deg,#ffffff,#c3e4fb) !important;
+  border-color:#ffffff !important;
+}
+.back-to-top .ring-bg,.msg-scroll-top .ring-bg{stroke:rgba(120,170,220,.55) !important;}
+.back-to-top .ring-fill,.msg-scroll-top .ring-fill{stroke:var(--aero-sky-500) !important;}
+.back-to-top .arrow,.msg-scroll-top .arrow{stroke:var(--aero-sky-600) !important;}
+.back-to-top:hover .arrow,.msg-scroll-top:hover .arrow{stroke:var(--aero-sky-700) !important;}
+
+/* ------------------------------------------------------------
+   6. Hero（在壁纸上，所以用白字 + 深色描影）
+   ------------------------------------------------------------ */
+.hero-title{
+  color:#ffffff !important;
+  text-shadow:0 2px 8px rgba(6,30,64,.55),0 1px 2px rgba(6,30,64,.70) !important;
+}
+.hero-title::after{
+  height:2px !important;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.95),transparent) !important;
+  box-shadow:0 1px 2px rgba(6,30,64,.35);
+}
+.hero-mark{
+  border:1px solid rgba(255,255,255,.85) !important;
+  background:rgba(255,255,255,.16) !important;
+  border-radius:10px !important;
+  box-shadow:0 4px 14px rgba(6,30,64,.28),inset 0 1px 0 rgba(255,255,255,.75) !important;
+  -webkit-backdrop-filter:blur(4px);
+  backdrop-filter:blur(4px);
+}
+.hero-mark::before{background:#ffffff !important;box-shadow:0 0 10px rgba(255,255,255,.85);}
+.hero:hover .hero-mark{border-color:#ffffff !important;}
+.hero:hover .hero-mark::before{background:#e3f2ff !important;}
+
+.marquee-box{
+  border-top:1px solid rgba(255,255,255,.50) !important;
+  border-bottom:1px solid rgba(255,255,255,.50) !important;
+  background:rgba(255,255,255,.12) !important;
+  border-radius:999px !important;
+}
+.marquee-text{color:#ffffff !important;text-shadow:0 1px 2px rgba(6,30,64,.55) !important;}
+
+.hero-nav a{
+  color:#ffffff !important;
+  border:1px solid rgba(255,255,255,.55) !important;
+  background:rgba(255,255,255,.14) !important;
+  -webkit-backdrop-filter:blur(4px);
+  backdrop-filter:blur(4px);
+}
+.hero-nav a:hover{
+  background:rgba(255,255,255,.34) !important;
+  border-color:#ffffff !important;
+  color:#ffffff !important;
+}
+.hero-nav a.active{
+  background:#ffffff !important;
+  border-color:#ffffff !important;
+  color:var(--aero-sky-600) !important;
+  box-shadow:0 2px 8px rgba(6,30,64,.25) !important;
+}
+.hero-nav a.active:hover{background:#f0f8ff !important;color:var(--aero-sky-600) !important;}
+
+/* ------------------------------------------------------------
+   7. 通用玻璃面板（所有页面的「卡片」都走这一条）
+   ------------------------------------------------------------ */
+.card,
+.celebration,
+.content-card,
+.panel-box,
+.post,
+.qa-box,
+.qa-item,
+.piece-item,
+.note,
+.message-block,
+.left-panel,
+.right-panel,
+.forum-text-box,
+.live-box,
+.more-col,
+.category-item,
+.unified-player,
+.video-placeholder,
+.modal-box,
+.search-empty{
+  background:linear-gradient(180deg,rgba(255,255,255,.95) 0%,rgba(236,246,255,.90) 100%) !important;
+  border:1px solid rgba(255,255,255,.92) !important;
+  box-shadow:0 0 0 1px rgba(122,172,224,.60),0 10px 26px rgba(5,20,42,.20),inset 0 1px 0 #ffffff !important;
+  -webkit-backdrop-filter:blur(10px) saturate(1.2) !important;
+  backdrop-filter:blur(10px) saturate(1.2) !important;
+}
+.card:hover,.content-card:hover,.post:hover,.note:hover{border-color:#ffffff !important;}
+
+/* 👑 卡片左边那条 2px 竖条 → Aero 蓝渐变小把手 */
+.card::before{background:linear-gradient(180deg,#7db9f5,#1f6fd0) !important;}
+.card:hover::before{opacity:1;}
+.card-head{border-bottom:1px solid rgba(140,185,225,.45) !important;}
+.card-kicker b{color:var(--aero-sky-600) !important;}
+
+.meta-cell{
+  background:linear-gradient(180deg,#f6fbff,#e4f1fd) !important;
+  border:1px solid #cfe2f2 !important;
+}
+.meta-cell:hover{border-color:#9cc6ea !important;background:linear-gradient(180deg,#ffffff,#e9f4fd) !important;}
+
+.quote-box{
+  background:linear-gradient(180deg,#eef7ff,#dceffd) !important;
+  border:1px solid #c9dff2 !important;
+}
+.quote-box::before{background:linear-gradient(180deg,#7db9f5,#1f6fd0) !important;}
+.quote-box p{color:var(--aero-sky-600) !important;}
+
+/* ------------------------------------------------------------
+   8. 通用按钮 & 输入框（XP 玻璃按钮那一套）
+   ------------------------------------------------------------ */
+.mini-btn,
+.pb,
+.thought-more,
+.action-btn,
+.more-content-btn,
+.tab-btn,
+.pl-tab,
+.pl-tab,
+.slider-btn,
+.comment-row button,
+.qa-reply-trigger,
+.qa-reply-submit,
+.forum-action-btn,
+.interact-btn,
+.modal-btn,
+.video-exit,
+.qa-submit,
+.di-btn{
+  background:var(--grad-aero-btn) !important;
+  border:1px solid #8fb6dc !important;
+  color:#173b60 !important;
+  box-shadow:inset 0 1px 0 #ffffff,0 1px 2px rgba(5,20,42,.18) !important;
+  text-shadow:0 1px 0 rgba(255,255,255,.55);
+}
+.mini-btn:hover,
+.pb:hover,
+.thought-more:hover,
+.action-btn:hover,
+.more-content-btn:hover,
+.tab-btn:hover,
+.pl-tab:hover,
+.slider-btn:hover,
+.comment-row button:hover,
+.qa-reply-trigger:hover,
+.qa-reply-submit:hover,
+.forum-action-btn:hover,
+.interact-btn:hover,
+.modal-btn:not(:disabled):hover,
+.video-exit:hover,
+.qa-submit:hover,
+.di-btn:hover{
+  background:var(--grad-aero-btn-hover) !important;
+  border-color:#3b8be8 !important;
+  color:#0d3c78 !important;
+}
+
+/* 选中 / 主操作 = 蓝色渐变 + 白字 */
+.mini-btn.is-on,
+.action-btn.liked,
+.tab-btn.active,
+.pl-tab.active,
+.pb.is-on,
+.pb-play.playing,
+.side-nav a.current{
+  background:var(--grad-aero-primary) !important;
+  border-color:#1a58b4 !important;
+  color:#ffffff !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 1px 2px rgba(5,20,42,.25) !important;
+  text-shadow:0 1px 1px rgba(5,20,42,.35);
+}
+.action-btn.liked{
+  background:linear-gradient(180deg,#ff9ab8 0%,#e0245e 52%,#c0174a 100%) !important;
+  border-color:#c0174a !important;
+}
+.action-btn.bookmarked{
+  background:linear-gradient(180deg,#ffd28a 0%,#e39a26 52%,#c47f14 100%) !important;
+  border-color:#b9670f !important;
+  color:#3c2500 !important;
+}
+.action-btn:disabled,.tab-btn:disabled,.pb:disabled{
+  background:linear-gradient(180deg,#f7fbff,#e6f1fb) !important;
+  color:#9db4c8 !important;
+  box-shadow:none !important;
+}
+
+/* 真正的「发送 / 提交」主按钮 */
+.send-btn,
+#sendBtn,
+.qa-submit,
+.qa-reply-submit,
+.comment-row button{
+  background:var(--grad-aero-primary) !important;
+  border:1px solid #1a58b4 !important;
+  color:#ffffff !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 2px 4px rgba(5,20,42,.25) !important;
+  text-shadow:0 1px 1px rgba(5,20,42,.40);
+}
+.send-btn:hover,
+#sendBtn:hover,
+.qa-submit:hover,
+.qa-reply-submit:hover,
+.comment-row button:hover{
+  background:linear-gradient(180deg,#8bc4ff 0%,#3b8be8 48%,#2b73db 52%,#4a90e8 100%) !important;
+  border-color:#123f86 !important;
+  color:#ffffff !important;
+}
+
+/* 输入框：白纸 + 内阴影 */
+.input-field,
+.message-textarea,
+.qa-textarea,
+.qa-reply-input,
+.comment-row input[type="text"],
+.comment-row input[type="email"],
+.live-input-row input,
+.search-box{
+  background:#ffffff !important;
+  border:1px solid #a9c8e4 !important;
+  color:var(--aero-ink) !important;
+  box-shadow:inset 0 1px 2px rgba(5,20,42,.10) !important;
+}
+.input-field::placeholder,
+.qa-textarea::placeholder,
+.live-input-row input::placeholder,
+.comment-row input::placeholder,
+.search-box input::placeholder{color:#93aec6 !important;}
+.input-field:focus,
+.message-textarea:focus,
+.qa-textarea:focus,
+.qa-reply-input:focus,
+.comment-row input[type="text"]:focus,
+.live-input-row input:focus,
+.search-box:focus-within{
+  border-color:#3b8be8 !important;
+  box-shadow:0 0 0 2px rgba(125,185,245,.45),inset 0 1px 2px rgba(5,20,42,.08) !important;
+  outline:none !important;
+}
+
+/* ------------------------------------------------------------
+   9. index.html 专属：庆祝卡 / 播放器卡 / 链接卡 / 灵动岛 / 弹窗
+   ------------------------------------------------------------ */
+.celebration-bg{color:rgba(31,111,208,.07) !important;}
+.celebration-wave{color:rgba(31,111,208,.16) !important;-webkit-text-stroke-color:rgba(31,111,208,.45) !important;}
+.celebration-photo{border:1px dashed #7db9f5 !important;background:rgba(255,255,255,.55) !important;}
+.celebration-photo:hover{border-color:#1f6fd0 !important;}
+.celebration-photo img{border:1px solid #b9d4ee !important;}
+.k-line{background:linear-gradient(90deg,transparent,#b9d4ee,transparent) !important;}
+.celebration-divider{background:linear-gradient(90deg,transparent,#b9d4ee,transparent) !important;}
+.celebration::before{background:linear-gradient(180deg,#7db9f5,#1f6fd0) !important;}
+
+.player-head,
+.player-bottom{
+  background:linear-gradient(180deg,#f2f9ff,#dcecfb) !important;
+  border-color:#c2d9ee !important;
+}
+.player-content{background:transparent !important;}
+.player-bubble{background:linear-gradient(180deg,#f4faff,#e1effc) !important;border:1px solid #c9dff2 !important;}
+.player-bubble::before{background:linear-gradient(180deg,#7db9f5,#1f6fd0) !important;}
+.player-title{color:var(--aero-sky-600) !important;}
+
+.led{background:#b9d4ee !important;}
+.led.red{background:#35c04a !important;box-shadow:0 0 8px rgba(53,192,74,.85) !important;}
+.led.orange{background:#f2a13c !important;box-shadow:0 0 8px rgba(242,161,60,.85) !important;}
+
+.seek-rail{background:rgba(31,111,208,.18) !important;}
+.seek-fill{background:linear-gradient(90deg,#7db9f5,#1f6fd0) !important;}
+.vol-rail{background:rgba(31,111,208,.18) !important;}
+.vol-fill{background:#1f6fd0 !important;}
+
+.avatar-wrapper{background:linear-gradient(180deg,#f4faff,#dcecfb) !important;border:1px solid #b9d4ee !important;}
+.dialog-box{background:linear-gradient(180deg,#f4faff,#e3f1fd) !important;border:1px solid #c9dff2 !important;}
+.dialog-box::before{background:#e3f1fd !important;border-left:1px solid #c9dff2 !important;border-bottom:1px solid #c9dff2 !important;}
+
+.link-list{background:linear-gradient(180deg,#f8fcff,#e8f3fd) !important;border:1px solid #cfe2f2 !important;}
+.link-item{border-bottom:1px solid #dbeaf7 !important;}
+.link-item:hover{background:linear-gradient(180deg,#e3f2ff,#cbe4fb) !important;}
+.link-dot{background:#9bb9d4 !important;}
+
+/* 👑 灵动岛：从纯黑改成 Aero 玻璃（顶部右上角那个小卡片） */
+.dynamic-island{
+  background:linear-gradient(180deg,#ffffff 0%,#d8eefc 100%) !important;
+  border:1px solid #ffffff !important;
+  box-shadow:0 0 0 1px rgba(110,160,215,.65),0 16px 40px rgba(5,20,42,.42),inset 0 1px 0 #ffffff !important;
+}
+.di-cover{border:1px solid #ffffff !important;box-shadow:0 3px 10px rgba(5,20,42,.25) !important;background:linear-gradient(150deg,#a6e6ff,#3d8ef0 55%,#1f5fc0) !important;}
+.di-title{color:#12263c !important;}
+.di-artist{color:#4a6a86 !important;}
+.di-btn{background:var(--grad-aero-btn) !important;color:#173b60 !important;border:1px solid #8fb6dc !important;box-shadow:inset 0 1px 0 #ffffff,0 1px 2px rgba(5,20,42,.18) !important;text-shadow:none;}
+.di-btn:hover{background:var(--grad-aero-primary) !important;color:#ffffff !important;border-color:#1a58b4 !important;}
+.di-bottom{color:#4a6a86 !important;}
+.di-progress-wrap{background:rgba(31,111,208,.18) !important;}
+.di-progress-bar{background:linear-gradient(90deg,#7db9f5,#1f6fd0) !important;}
+.di-overlay{background:rgba(5,26,52,.54) !important;}
+
+/* 审核弹窗 / 人机验证 */
+.modal-overlay{background:rgba(5,26,52,.55) !important;}
+.modal-icon{color:var(--aero-sky-500) !important;}
+.modal-title{color:var(--aero-ink) !important;}
+.modal-message{color:var(--aero-ink-3) !important;}
+.modal-message span{color:var(--aero-sky-600) !important;}
+.modal-btn:disabled{background:linear-gradient(180deg,#f7fbff,#e6f1fb) !important;color:#9db4c8 !important;border-color:#c9dff2 !important;box-shadow:none !important;}
+.human-check{background:linear-gradient(180deg,#f4faff,#e3f1fd) !important;border:1px solid #b9d4ee !important;}
+.human-check:hover{border-color:#7db9f5 !important;}
+.human-check.verified{background:rgba(59,139,232,.14) !important;border-color:#3b8be8 !important;}
+.hc-box{border:2px solid #7b97b0 !important;}
+.hc-text{color:var(--aero-ink-3) !important;}
+.human-check.verified .hc-text{color:var(--aero-sky-600) !important;}
+.modal-check{border-top:1px solid var(--aero-line-2) !important;}
+.modal-check label{color:var(--aero-ink-3) !important;}
+.modal-check input{border:1px solid #8fb6dc !important;background:#ffffff !important;}
+.modal-check input:checked{background:var(--aero-sky-500) !important;border-color:var(--aero-sky-600) !important;}
+
+/* 大图查看器（index / Alone world / Precious love 共用） */
+.lightbox{background:rgba(6,26,52,.90) !important;color:#ffffff;}
+.lightbox img{border:2px solid rgba(255,255,255,.85) !important;border-radius:8px !important;box-shadow:0 16px 44px rgba(0,0,0,.5) !important;}
+.lightbox-close{background:rgba(255,255,255,.16) !important;border:1px solid rgba(255,255,255,.55) !important;color:#ffffff !important;}
+.lightbox-close:hover{background:rgba(255,255,255,.32) !important;border-color:#ffffff !important;color:#ffffff !important;}
+
+/* ------------------------------------------------------------
+   10. Inner mess（随笔列表页）
+   ------------------------------------------------------------ */
+.panel-title{color:var(--aero-sky-600) !important;border-bottom:1px dashed #b9d4ee !important;}
+.search-box{border:1px solid #a9c8e4 !important;background:#ffffff !important;}
+.search-box svg{color:#7b97b0 !important;}
+.search-clear:hover{background:rgba(31,111,208,.16) !important;color:var(--aero-sky-600) !important;}
+@media (max-width:760px){
+  .search-box{border-radius:0 !important;border:none !important;border-bottom:1px solid #a9c8e4 !important;}
+}
+
+/* 👑 目录数字：原来 hover 直接给 #fff（白底上看不见），这里补一个蓝底药丸 */
+.left-box .toc-link{display:inline-block;padding:0 6px;border-radius:5px;line-height:1.55;}
+.left-box .toc-link:hover{
+  background:var(--grad-aero-primary) !important;
+  color:#ffffff !important;
+  text-decoration:none !important;
+}
+.toc-group-name{color:var(--aero-ink) !important;}
+
+.post.pinned{
+  border-color:#7db9f5 !important;
+  background:linear-gradient(180deg,#f1f9ff 0%,#e2f0fd 100%) !important;
+}
+.post-avatar{border:1px solid #ffffff !important;box-shadow:0 2px 6px rgba(5,20,42,.25) !important;}
+.post-title{color:var(--aero-ink) !important;}
+.comments-section{background:linear-gradient(180deg,#f4faff,#e5f1fd) !important;border-top:1px solid #cfe2f2 !important;}
+.comment-item .c-author{color:var(--aero-sky-600) !important;}
+.comment-item .c-text{color:var(--aero-ink-2) !important;}
+.toast{
+  background:linear-gradient(180deg,#2b5d90,#173d64) !important;
+  color:#ffffff !important;
+  box-shadow:0 6px 18px rgba(5,20,42,.40) !important;
+}
+
+/* ------------------------------------------------------------
+   11. message.html（留言板）
+   ------------------------------------------------------------ */
+.avatar-inner{
+  background:linear-gradient(150deg,#a6e6ff,#3d8ef0 55%,#1f5fc0) !important;
+  border:1px solid #ffffff !important;
+  box-shadow:0 4px 14px rgba(5,20,42,.30) !important;
+}
+.avatar-ring-1{border-top-color:var(--aero-sky-500) !important;border-right-color:rgba(31,111,208,.15) !important;}
+.avatar-ring-2{border-bottom-color:var(--aero-sky-500) !important;border-left-color:rgba(31,111,208,.15) !important;}
+.message-block .bubble{color:var(--aero-ink-2) !important;}
+.bubble .signature{color:var(--aero-sky-600) !important;}
+
+.email-box{
+  background:linear-gradient(180deg,#f4faff,#e3f1fd) !important;
+  border:1px solid #c9dff2 !important;
+}
+.email-box .email-address{color:var(--aero-sky-600) !important;}
+.uptime-timer{background:linear-gradient(180deg,#f4faff,#e3f1fd) !important;border:1px solid #c9dff2 !important;color:var(--aero-ink-2) !important;}
+.message-stats{color:var(--aero-ink-3) !important;}
+
+/* 👑 每条留言 = 一张小玻璃卡（原来是纯分割线） */
+.forum-post{
+  background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(238,247,254,.88)) !important;
+  border:1px solid #cfe2f2 !important;
+  border-radius:10px !important;
+  padding:18px 20px !important;
+  box-shadow:0 2px 8px rgba(5,20,42,.10),inset 0 1px 0 #ffffff !important;
+}
+.forum-avatar-wrap{background:linear-gradient(160deg,#e3f2ff,#b9d9f5) !important;border:1px solid #92b9dd !important;}
+.forum-avatar-wrap::before,.forum-avatar-wrap::after{background:#7fa3c4 !important;}
+.forum-sidebar-name{color:var(--aero-ink) !important;}
+.forum-sidebar-floor{background:linear-gradient(180deg,#f4faff,#e0eefc) !important;border:1px solid #c9dff2 !important;color:var(--aero-ink-3) !important;}
+.forum-text-box{
+  border-left:3px solid #3b8be8 !important;
+  background:linear-gradient(180deg,#ffffff,#eef7fe) !important;
+  border-top:1px solid #cfe2f2 !important;
+  border-right:1px solid #cfe2f2 !important;
+  border-bottom:1px solid #cfe2f2 !important;
+  box-shadow:inset 0 1px 0 #ffffff !important;
+}
+.forum-text{color:var(--aero-ink-2) !important;}
+.forum-time{color:var(--aero-ink-4) !important;}
+.forum-action-btn{color:#173b60 !important;}
+.right-panel-title{color:var(--aero-sky-600) !important;}
+
+/* ------------------------------------------------------------
+   12. music.html（NOISE//SYS 黑胶 → Aero 蓝玻璃唱片机）
+   ------------------------------------------------------------ */
+.player-console{border-right:1px solid #c9dff2 !important;}
+.noise-brand{color:var(--aero-ink) !important;}
+.noise-dot{background:#35c04a !important;box-shadow:0 0 9px #35c04a !important;}
+.noise-status{color:var(--aero-ink-3) !important;}
+
+/* 👑 唱片本体保留深色（有对比才像黑胶），外面套一圈银蓝玻璃环 */
+.record-player{
+  background:
+    repeating-radial-gradient(circle at 50% 50%,#1b2c3f 0 1px,#0a141f 1px 3px),
+    radial-gradient(circle at 50% 50%,#24384d,#050d16) !important;
+  box-shadow:0 0 0 2px #b9d9f6,0 0 0 5px #eaf4ff,0 0 40px -6px rgba(31,111,208,.55),inset 0 0 44px rgba(0,0,0,.9) !important;
+}
+.album-cover{border:4px solid #ffffff !important;box-shadow:0 2px 10px rgba(5,20,42,.35) !important;}
+.record-player::after{
+  background:#cfe4f7 !important;
+  box-shadow:inset 0 0 4px #5a80a5,0 0 0 2px rgba(255,255,255,.75) !important;
+}
+.song-title{color:var(--aero-ink) !important;}
+.song-artist{color:var(--aero-ink-3) !important;}
+
+.trackbar{background:rgba(31,111,208,.20) !important;}
+.trackbar .fill{
+  background:linear-gradient(90deg,#7db9f5,#1f6fd0) !important;
+  box-shadow:0 0 10px rgba(31,111,208,.55) !important;
+}
+.trackbar .knob{background:#ffffff !important;box-shadow:0 0 0 2px #1f6fd0,0 0 12px rgba(31,111,208,.80) !important;}
+.ctrl-btn{color:#34557a !important;}
+.ctrl-btn:hover{color:var(--aero-sky-600) !important;}
+.play-btn{
+  background:radial-gradient(circle at 50% 25%,#9ed0ff 0%,#3b8be8 45%,#1a58b4 100%) !important;
+  border:1px solid #ffffff !important;
+  color:#ffffff !important;
+  box-shadow:0 0 0 1px rgba(26,88,180,.55),0 6px 16px rgba(5,20,42,.30),inset 0 1px 0 rgba(255,255,255,.80) !important;
+}
+.play-btn:hover{filter:brightness(1.06);}
+.volume{color:var(--aero-ink-3) !important;}
+.volume input[type=range]::-webkit-slider-runnable-track{background:rgba(31,111,208,.22) !important;}
+.volume input[type=range]::-moz-range-track{background:rgba(31,111,208,.22) !important;}
+
+.playlist-container{background:linear-gradient(180deg,#f7fbff,#e9f3fd) !important;}
+.playlist-header{background:linear-gradient(180deg,#f2f9ff,#dcecfb) !important;border-bottom:1px solid #c9dff2 !important;}
+.playlist-title{color:var(--aero-ink) !important;}
+.playlist-count{color:var(--aero-ink-3) !important;}
+.song-item:hover{background:linear-gradient(90deg,rgba(59,139,232,.16),rgba(59,139,232,.03)) !important;}
+.song-item.active{
+  background:linear-gradient(90deg,rgba(59,139,232,.30),rgba(59,139,232,.04)) !important;
+  box-shadow:inset 3px 0 0 #1f6fd0 !important;
+}
+.item-cover{border:1px solid #ffffff !important;box-shadow:0 2px 6px rgba(5,20,42,.25) !important;}
+
+/* ------------------------------------------------------------
+   13. Red room（视频 + 直播间）
+   ------------------------------------------------------------ */
+.video-header,.video-footer{
+  background:linear-gradient(180deg,#f2f9ff,#dcecfb) !important;
+  border-color:#c2d9ee !important;
+}
+/* 👑 原来纯黑 #000 的「屏幕」→ 深夜蓝放映厅 */
+.video-body{
+  background:radial-gradient(circle at 50% 30%,#2b5f96 0%,#12293f 70%,#081826 100%) !important;
+  box-shadow:inset 0 0 60px rgba(0,0,0,.55) !important;
+}
+.video-live-link{color:var(--aero-sky-600) !important;}
+.video-live-link:hover{color:var(--aero-sky-700) !important;text-decoration:underline !important;}
+
+.live-header{
+  background:linear-gradient(180deg,#f2f9ff,#dcecfb) !important;
+  border-bottom:1px solid #c2d9ee !important;
+}
+.live-interact-bar{
+  background:linear-gradient(180deg,#fbfdff,#edf6fe) !important;
+  border-bottom:1px solid #d5e6f5 !important;
+}
+.live-input-area{background:linear-gradient(180deg,#f2f9ff,#dcecfb) !important;border-top:1px solid #c2d9ee !important;}
+.steamer-tag{color:var(--aero-ink-2) !important;}
+.live-tag{color:#c62828 !important;}
+.system-announcement{
+  background:linear-gradient(180deg,#e3f2ff,#cfe4fb) !important;
+  border-bottom:1px solid #9cc6ea !important;
+  color:var(--aero-sky-700) !important;
+}
+.live-chat{color:var(--aero-ink-2) !important;}
+.chat-msg{color:var(--aero-ink-2) !important;}
+.chat-msg .name{color:var(--aero-sky-600) !important;}
+.chat-msg .name-steamer{color:#b9670f !important;}
+.chat-msg .content-red{color:#c23434 !important;}
+
+.more-content-section{border-top:1px solid rgba(255,255,255,.55) !important;}
+.more-title{color:#ffffff !important;text-shadow:0 1px 4px rgba(5,26,52,.60),0 0 14px rgba(5,26,52,.35) !important;}
+.more-title::before,.more-title::after{color:rgba(255,255,255,.90) !important;}
+.menu-list-side a{color:var(--aero-ink-2) !important;}
+.menu-list-side a:hover{color:var(--aero-sky-600) !important;}
+
+/* ------------------------------------------------------------
+   14. Messy piece（碎片 / 匿名提问 / 画廊）
+   ------------------------------------------------------------ */
+.piece-item{border-left:3px solid #3b8be8 !important;}
+.piece-item:hover{box-shadow:0 0 0 1px rgba(122,172,224,.60),0 12px 28px rgba(5,20,42,.24),inset 0 1px 0 #ffffff !important;}
+.piece-time{color:var(--aero-sky-600) !important;}
+.piece-text{color:var(--aero-ink-2) !important;}
+.qa-title{color:var(--aero-ink) !important;}
+.qa-answer-item{
+  background:linear-gradient(180deg,#eef7ff,#dfeefc) !important;
+  border:1px solid #c9dff2 !important;
+}
+.qa-admin-area{border-top:1px dashed #bed7ec !important;}
+.qa-reply-trigger{color:var(--aero-ink-3) !important;}
+.qa-reply-trigger:hover{color:var(--aero-sky-600) !important;}
+
+/* 右侧边缘画廊按钮 */
+.gallery-trigger{
+  background:linear-gradient(180deg,#ffffff,#d6ebfc) !important;
+  border:1px solid #9fc6e8 !important;
+  border-right:none !important;
+  color:var(--aero-sky-600) !important;
+  box-shadow:-4px 0 14px rgba(5,20,42,.22) !important;
+}
+.gallery-trigger:hover{
+  background:var(--grad-aero-primary) !important;
+  border-color:#1a58b4 !important;
+  color:#ffffff !important;
+  box-shadow:-4px 0 18px rgba(31,111,208,.45) !important;
+}
+.gallery-overlay{background:rgba(8,28,52,.90) !important;}
+.gallery-close{
+  background:rgba(255,255,255,.18) !important;
+  border:1px solid rgba(255,255,255,.55) !important;
+  color:#ffffff !important;
+}
+.gallery-close:hover{background:var(--grad-aero-primary) !important;border-color:#ffffff !important;color:#ffffff !important;}
+.gallery-img{
+  border:2px solid rgba(255,255,255,.85) !important;
+  box-shadow:0 14px 38px rgba(0,0,0,.55) !important;
+}
+
+/* ------------------------------------------------------------
+   15. Alone world（案件档案 + 时间轴 + 拍立得）
+   ------------------------------------------------------------ */
+.case-nav{border-bottom:1px dashed rgba(255,255,255,.55) !important;}
+.case-nav a{
+  background:rgba(255,255,255,.18) !important;
+  border:1px solid rgba(255,255,255,.55) !important;
+  color:#ffffff !important;
+  -webkit-backdrop-filter:blur(4px);
+  backdrop-filter:blur(4px);
+}
+.case-nav a:hover{background:rgba(255,255,255,.36) !important;border-color:#ffffff !important;color:#ffffff !important;}
+.case-nav a.active{background:#ffffff !important;border-color:#ffffff !important;color:var(--aero-sky-600) !important;}
+
+.floating-right-nav a{
+  background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(214,236,252,.92)) !important;
+  border:1px solid #ffffff !important;
+  color:var(--aero-sky-700) !important;
+  box-shadow:0 0 0 1px rgba(120,170,220,.65),0 4px 12px rgba(5,20,42,.25) !important;
+}
+.floating-right-nav a:hover,.floating-right-nav a.active{
+  background:var(--grad-aero-primary) !important;
+  border-color:#ffffff !important;
+  color:#ffffff !important;
+}
+
+/* 👑 暗黑红光拍立得 → 白边 Aero 拍立得（胶带改成半透明蓝） */
+.polaroid{
+  background:#ffffff !important;
+  border:1px solid #cfe0ee !important;
+  border-radius:4px !important;
+  box-shadow:0 10px 26px rgba(5,20,42,.28),0 2px 6px rgba(5,20,42,.16) !important;
+}
+.polaroid::before{
+  background:rgba(125,185,245,.62) !important;
+  border:1px solid rgba(31,111,208,.35) !important;
+  box-shadow:0 3px 8px rgba(5,20,42,.28) !important;
+}
+.polaroid img{border:1px solid rgba(5,20,42,.10) !important;}
+.polaroid figcaption{color:var(--aero-ink-3) !important;}
+.polaroid:hover{
+  border-color:#3b8be8 !important;
+  box-shadow:0 14px 32px rgba(5,20,42,.30),0 0 26px rgba(59,139,232,.55) !important;
+}
+
+.timeline::before{background:#b9d4ee !important;}
+.timeline-item::before{
+  background:#ffffff !important;
+  border-color:var(--aero-sky-500) !important;
+  box-shadow:0 0 8px rgba(59,139,232,.55) !important;
+}
+.timeline-text{color:var(--aero-ink-2) !important;}
+.content-card .card-kicker{color:var(--aero-ink-4) !important;}
+
+/* ------------------------------------------------------------
+   16. Contact me（联系方式 + 打赏）
+   ------------------------------------------------------------ */
+.contact-item{
+  background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(232,244,254,.86)) !important;
+  border:1px solid #cfe2f2 !important;
+  border-radius:10px !important;
+  padding:12px 16px !important;
+  box-shadow:0 2px 8px rgba(5,20,42,.10),inset 0 1px 0 #ffffff !important;
+  transition:border-color .2s var(--ease),box-shadow .2s var(--ease),transform .2s var(--ease) !important;
+}
+.contact-item:hover{
+  border-color:#3b8be8 !important;
+  box-shadow:0 8px 20px rgba(5,20,42,.18) !important;
+  transform:translateY(-2px);
+}
+.contact-icon{
+  border:1px solid #ffffff !important;
+  border-radius:12px !important;
+  background:linear-gradient(180deg,#e3f2ff,#c9e2fa) !important;
+  box-shadow:0 2px 6px rgba(5,20,42,.18) !important;
+}
+.contact-label{color:var(--aero-ink-4) !important;}
+.donate-img-box{
+  background:linear-gradient(180deg,#ffffff,#e6f2fd) !important;
+  border:1px solid #b9d4ee !important;
+  box-shadow:inset 0 1px 0 #ffffff !important;
+}
+.donate-title{color:var(--aero-ink) !important;}
+
+/* ------------------------------------------------------------
+   17. Kiss you（友情链接分类）
+   ------------------------------------------------------------ */
+.category-section{border-top:1px solid rgba(255,255,255,.55) !important;}
+
+/* 壁纸上的分类标题 → 白字 + 深色描影（跟桌面图标一个逻辑） */
+.category-title{
+  color:#ffffff !important;
+  text-shadow:0 1px 4px rgba(5,26,52,.60),0 0 12px rgba(5,26,52,.35) !important;
+}
+.category-title::before{background:#ffffff !important;box-shadow:0 0 8px rgba(255,255,255,.75) !important;}
+.category-title.surprise-title{
+  color:#ffffff !important;
+  animation:aeroPulse 2s infinite alternate !important;
+  text-shadow:0 0 10px rgba(125,185,245,.55),0 1px 3px rgba(5,26,52,.60) !important;
+}
+@keyframes aeroPulse{
+  0%{text-shadow:0 0 6px rgba(125,185,245,.55),0 1px 3px rgba(5,26,52,.60);}
+  100%{text-shadow:0 0 18px rgba(125,185,245,.95),0 0 34px rgba(59,139,232,.75),0 1px 3px rgba(5,26,52,.60);}
+}
+
+/* 置顶分类 = 玻璃卡片，里面文字回到深色 */
+.pinned-category{
+  border-top:2px solid #ffffff !important;
+  border-radius:12px !important;
+  background:linear-gradient(180deg,rgba(255,255,255,.95) 0%,rgba(232,244,254,.90) 100%) !important;
+  box-shadow:0 0 0 1px rgba(122,172,224,.60),0 10px 26px rgba(5,20,42,.20),inset 0 1px 0 #ffffff !important;
+  -webkit-backdrop-filter:blur(10px) saturate(1.2) !important;
+  backdrop-filter:blur(10px) saturate(1.2) !important;
+}
+.pinned-category .category-title{color:var(--aero-ink) !important;text-shadow:none !important;}
+.pinned-category .category-title::before{background:var(--aero-sky-500) !important;box-shadow:none !important;}
+
+/* 故障风配色：黑/白/红 → 深蓝/白/天蓝 */
+.glitch-block-white{background:#ffffff !important;box-shadow:0 0 15px #ffffff,0 0 30px #ffffff !important;}
+.glitch-block-red{background:#3b8be8 !important;box-shadow:0 0 15px #3b8be8,0 0 30px #1f6fd0 !important;}
+.glitch-block-black{background:#0b2140 !important;box-shadow:0 0 15px #0b2140,0 0 30px #0b2140 !important;}
+
+.link-item{
+  background:linear-gradient(180deg,rgba(255,255,255,.96) 0%,rgba(232,244,254,.90) 100%) !important;
+  border:1px solid rgba(255,255,255,.92) !important;
+  color:var(--aero-ink-2) !important;
+  box-shadow:0 0 0 1px rgba(122,172,224,.55),0 2px 8px rgba(5,20,42,.16),inset 0 1px 0 #ffffff !important;
+}
+.link-item:hover{
+  background:var(--grad-aero-primary) !important;
+  border-color:#ffffff !important;
+  color:#ffffff !important;
+  box-shadow:0 8px 20px rgba(5,20,42,.25),inset 0 1px 0 rgba(255,255,255,.5) !important;
+}
+.footer-message{
+  color:#ffffff !important;
+  text-shadow:0 1px 3px rgba(5,26,52,.60) !important;
+  border-top:1px solid rgba(255,255,255,.45) !important;
+}
+
+/* ------------------------------------------------------------
+   18. More mess（分类手风琴 + 视频区）
+   ------------------------------------------------------------ */
+.category-header{background:linear-gradient(180deg,rgba(255,255,255,.94),rgba(236,246,255,.88)) !important;}
+.category-header:hover{background:linear-gradient(180deg,#eaf4ff,#d6e9fb) !important;}
+.category-content{background:linear-gradient(180deg,#f3f9ff,#e6f2fd) !important;}
+.header-left .letter{
+  color:var(--aero-sky-600) !important;
+  border:1px solid #9cc6ea !important;
+  background:linear-gradient(180deg,#eaf4ff,#d3e8fb) !important;
+  border-radius:5px !important;
+}
+.category-arrow{color:var(--aero-ink-4) !important;}
+.video-card video{background:#0b1f33 !important;}
+.video-card-label{color:var(--aero-ink-3) !important;}
+
+/* 只针对 More mess 里那个 16:9 的占位框（Red room 的同名容器不受影响） */
+.video-grid .video-placeholder{
+  background:linear-gradient(180deg,#eef7ff,#dcebf9) !important;
+  border:1px dashed #8fb6dc !important;
+}
+.video-grid .video-placeholder::before{opacity:.45 !important;}
+.video-grid .video-placeholder:hover{
+  background:linear-gradient(180deg,#ffffff,#e3f1fd) !important;
+  border-color:#3b8be8 !important;
+  border-style:solid !important;
+}
+.video-grid .video-placeholder .play-icon{
+  background:var(--grad-aero-primary) !important;
+  border:1px solid #ffffff !important;
+  color:#ffffff !important;
+  box-shadow:0 3px 10px rgba(5,20,42,.28) !important;
+}
+.video-grid .video-placeholder:hover .play-icon{transform:scale(1.1);}
+.video-grid .video-placeholder span{color:var(--aero-ink-3) !important;}
+
+/* ------------------------------------------------------------
+   19. Precious love（照片墙 + 课程 + 电影时间轴）
+   ------------------------------------------------------------ */
+.photo-item{
+  background:linear-gradient(180deg,#ffffff,#ecf6fe) !important;
+  border:1px solid #ffffff !important;
+  box-shadow:0 0 0 1px rgba(122,172,224,.55),0 8px 24px rgba(5,20,42,.28) !important;
+}
+.photo-item:hover{
+  border-color:#ffffff !important;
+  box-shadow:0 0 0 1px rgba(59,139,232,.75),0 12px 32px rgba(5,20,42,.30),0 0 24px rgba(59,139,232,.45) !important;
+}
+.tape,.tape-2,.photo-item .tape,.photo-item .tape-2{
+  background:rgba(125,185,245,.58) !important;
+  border:1px solid rgba(31,111,208,.28) !important;
+  box-shadow:0 2px 6px rgba(5,20,42,.20) !important;
+}
+.note::before{background:linear-gradient(180deg,#7db9f5,#1f6fd0) !important;opacity:1 !important;}
+.note.signature{
+  background:transparent !important;
+  border:none !important;
+  box-shadow:none !important;
+  color:#ffffff !important;
+  text-shadow:0 1px 3px rgba(5,26,52,.60) !important;
+}
+.course-section{border-top:1px solid rgba(255,255,255,.50) !important;}
+.course-title{color:#ffffff !important;text-shadow:0 1px 4px rgba(5,26,52,.60) !important;}
+.course-title::before,.course-title::after{color:rgba(255,255,255,.90) !important;}
+.slider-item{
+  background:linear-gradient(180deg,rgba(255,255,255,.95) 0%,rgba(236,246,255,.90) 100%) !important;
+  border:1px solid rgba(255,255,255,.92) !important;
+  border-radius:12px !important;
+  box-shadow:0 0 0 1px rgba(122,172,224,.60),0 10px 26px rgba(5,20,42,.20),inset 0 1px 0 #ffffff !important;
+}
+.slider-item:hover{border-color:#ffffff !important;}
+.slider-btn{color:#173b60 !important;}
+
+/* ------------------------------------------------------------
+   20. 音乐弹窗（music-modal.css · 9 个页面共用的右上角小卡片）
+   👑 原来整块纯黑 #000 + 白字，跟 Aero 完全打架 → 改成和灵动岛同款的玻璃卡
+   ------------------------------------------------------------ */
+.music-modal-overlay{background:rgba(5,26,52,.42) !important;}
+.music-modal{
+  background:linear-gradient(180deg,#ffffff 0%,#d8eefc 100%) !important;
+  border:1px solid #ffffff !important;
+  box-shadow:0 0 0 1px rgba(110,160,215,.65),0 16px 40px rgba(5,20,42,.42),inset 0 1px 0 #ffffff !important;
+}
+.music-modal-cover{
+  border:1px solid #ffffff !important;
+  background:linear-gradient(150deg,#a6e6ff,#3d8ef0 55%,#1f5fc0) !important;
+  box-shadow:0 3px 10px rgba(5,20,42,.25) !important;
+}
+.music-modal-title{color:#12263c !important;}
+.music-modal-artist{color:#4a6a86 !important;}
+.music-modal-play{
+  background:var(--grad-aero-btn) !important;
+  color:#173b60 !important;
+  border:1px solid #8fb6dc !important;
+  box-shadow:inset 0 1px 0 #ffffff,0 1px 2px rgba(5,20,42,.18) !important;
+}
+.music-modal-play:hover{
+  background:var(--grad-aero-primary) !important;
+  color:#ffffff !important;
+  border-color:#1a58b4 !important;
+}
+.music-modal-bottom{color:#4a6a86 !important;}
+.music-modal-progress{background:rgba(31,111,208,.18) !important;}
+.music-modal-progress-fill{background:linear-gradient(90deg,#7db9f5,#1f6fd0) !important;}
+
+/* ------------------------------------------------------------
+   21. 收尾补丁（页脚 / 零散细节）
+   ------------------------------------------------------------ */
+/* 👑 页脚直接压壁纸上，原来的 --text-weak 蓝灰看不清 → 白字 + 深描影 */
+.site-footer,.site-footer *{color:#ffffff !important;text-shadow:0 1px 2px rgba(6,30,64,.55);}
+.site-footer{border-top-color:rgba(255,255,255,.45) !important;}
+.site-footer a:hover{color:#e3f2ff !important;}
+/* 顶栏滚动态 */
+.topbar.scrolled{border-bottom-color:rgba(255,255,255,.50) !important;}
+/* 滚动条轨道（WebKit）统一到浅蓝 */
+::-webkit-scrollbar-track{background:rgba(255,255,255,.30) !important;}
+/* 焦点环：深蓝底上改成琥珀描边才看得见 */
+:focus-visible{outline:2px solid #f2a13c !important;outline-offset:2px;}
+/* 移动端底部安全区：底栏在 Aero 下是蓝任务条 */
+@media (max-width:760px){
+  .bottom-nav{border-top-color:rgba(255,255,255,.55) !important;}
+}
+
+/* Windows XP-style square windows and controls for the Y2K skin. */
+html[data-skin="y2k"] *:not(.skin-picker):not(.skin-picker *):not(.record-player):not(.record-player *):not(.di-cover):not(.di-cover *):not(.music-modal-cover):not(.music-modal-cover *):not(.avatar-wrapper):not(.avatar-wrapper *):not(.avatar-img):not(.post-avatar):not(.avatar-container):not(.avatar-container *):not(.avatar-ring-1):not(.avatar-ring-2):not(.avatar-inner):not(.avatar-inner *):not(.forum-avatar-wrap):not(.forum-avatar-wrap *){
+  border-radius:0 !important;
+}
+
+html[data-skin="y2k"] .di-cover,
+html[data-skin="y2k"] .di-cover img,
+html[data-skin="y2k"] .music-modal-cover,
+html[data-skin="y2k"] .music-modal-cover img{
+  border-radius:50% !important;
+}
+
+html[data-skin="y2k"] .avatar-wrapper,
+html[data-skin="y2k"] .avatar-img,
+html[data-skin="y2k"] .post-avatar,
+html[data-skin="y2k"] .avatar-container,
+html[data-skin="y2k"] .avatar-ring-1,
+html[data-skin="y2k"] .avatar-ring-2,
+html[data-skin="y2k"] .avatar-inner,
+html[data-skin="y2k"] .avatar-inner img,
+html[data-skin="y2k"] .forum-avatar-wrap,
+html[data-skin="y2k"] .forum-avatar-wrap img{
+  border-radius:50% !important;
+}
+
+html[data-skin="y2k"] .topbar{
+  background:linear-gradient(180deg,#55a5f8 0%,#2b83ed 12%,#176bdc 48%,#0759c7 52%,#2678e5 100%) !important;
+  border-bottom:1px solid #06449f !important;
+  box-shadow:0 2px 5px rgba(0,31,86,.32) !important;
+}
+
+html[data-skin="y2k"] .topbar::after{
+  height:8px;
+  background:linear-gradient(180deg,rgba(255,255,255,.38),rgba(255,255,255,0));
+}
+
+html[data-skin="y2k"] .sidebar,
+html[data-skin="y2k"] .menu-panel,
+html[data-skin="y2k"] .card,
+html[data-skin="y2k"] .content-card,
+html[data-skin="y2k"] .panel-box,
+html[data-skin="y2k"] .post,
+html[data-skin="y2k"] .message-block,
+html[data-skin="y2k"] .unified-player,
+html[data-skin="y2k"] .forum-post{
+  border:1px solid #8ca9d4 !important;
+  box-shadow:inset 1px 1px 0 #ffffff,1px 1px 0 rgba(53,91,151,.32) !important;
+}
+
+html[data-skin="y2k"] .tool-btn,
+html[data-skin="y2k"] .music-btn,
+html[data-skin="y2k"] .hamburger,
+html[data-skin="y2k"] .diamond-btn{
+  border:1px solid #ffffff !important;
+  box-shadow:inset 1px 1px 0 rgba(255,255,255,.78),inset -1px -1px 0 rgba(8,56,131,.40) !important;
+}
+
+html[data-skin="y2k"] .bottom-nav{
+  border-top:2px solid #8cc4ff !important;
+  box-shadow:0 -1px 0 #0750b6 !important;
+}
+
+html[data-skin="y2k"] .sidebar,
+html[data-skin="y2k"] .menu-panel,
+html[data-skin="y2k"] .card,
+html[data-skin="y2k"] .content-card,
+html[data-skin="y2k"] .panel-box,
+html[data-skin="y2k"] .post,
+html[data-skin="y2k"] .message-block,
+html[data-skin="y2k"] .unified-player,
+html[data-skin="y2k"] .forum-post,
+html[data-skin="y2k"] .dynamic-island,
+html[data-skin="y2k"] .music-modal{
+  border:3px solid #6f94c7 !important;
+  box-shadow:inset 2px 2px 0 #ffffff,inset -2px -2px 0 #95b0d8,3px 3px 0 #234c88,8px 10px 24px rgba(0,28,78,.38) !important;
+}
+
+html[data-skin="y2k"] .tool-btn,
+html[data-skin="y2k"] .music-btn,
+html[data-skin="y2k"] .hamburger,
+html[data-skin="y2k"] .diamond-btn,
+html[data-skin="y2k"] .mini-btn,
+html[data-skin="y2k"] .btn,
+html[data-skin="y2k"] .btn-primary,
+html[data-skin="y2k"] .play-btn,
+html[data-skin="y2k"] .ctrl-btn,
+html[data-skin="y2k"] .tab-btn,
+html[data-skin="y2k"] .category-header{
+  border:2px outset #eaf3ff !important;
+  box-shadow:inset 1px 1px 0 rgba(255,255,255,.92),inset -1px -1px 0 #8ba9d5,2px 2px 0 #31588f,3px 4px 8px rgba(0,28,78,.28) !important;
+}
+
+html[data-skin="y2k"] .card{
+  background:linear-gradient(180deg,#fafafa 0%,#e8e8e8 100%) !important;
+  border:3px outset #b9c9df !important;
+  box-shadow:inset 1px 1px 0 #ffffff,inset -1px -1px 0 #aab8ca,3px 3px 0 #284d83,8px 11px 24px rgba(0,28,78,.34) !important;
+}
+
+html[data-skin="y2k"] .card::before{display:none !important;}
+
+html[data-skin="y2k"] .card.text-card .card-head,
+html[data-skin="y2k"] .links-card .card-head{
+  min-height:34px;
+  padding:4px 8px;
+  border:1px solid #82b8f5 !important;
+  border-bottom:1px solid #06449f !important;
+  background:linear-gradient(180deg,#65aaf5 0%,#287de5 14%,#0b5ed1 52%,#1d6edb 100%) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.78),inset 0 -1px 0 rgba(0,47,131,.45) !important;
+}
+
+html[data-skin="y2k"] .card.text-card .card-head{margin:-24px -26px 18px;}
+html[data-skin="y2k"] .links-card .card-head{margin:-18px -18px 16px;}
+
+html[data-skin="y2k"] .player-head{
+  background:linear-gradient(180deg,#65aaf5 0%,#287de5 14%,#0b5ed1 52%,#1d6edb 100%) !important;
+  border-bottom:2px solid #06449f !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.78),inset 0 -1px 0 rgba(0,47,131,.45) !important;
+}
+
+html[data-skin="y2k"] .player-title,
+html[data-skin="y2k"] .player-tag{color:#ffffff !important;text-shadow:0 1px 1px rgba(0,30,88,.55);}
+
+html[data-skin="y2k"] .player-lights .led{width:8px;height:8px;border:1px solid rgba(255,255,255,.8);box-shadow:inset 1px 1px 0 rgba(255,255,255,.6),0 1px 1px rgba(0,20,60,.55);}
+
+html[data-skin="y2k"] .card-kicker,
+html[data-skin="y2k"] .card-kicker b{
+  color:#ffffff !important;
+  text-shadow:0 1px 1px rgba(0,30,88,.55);
+}
+
+html[data-skin="y2k"] .card-title{
+  color:#17283f !important;
+  text-shadow:0 1px 0 #ffffff;
+}
+
+html[data-skin="y2k"] .xp-caption-controls{
+  display:flex;
+  align-items:center;
+  gap:3px;
+  margin-left:auto;
+  padding:2px;
+  border:1px solid #06449f;
+  background:linear-gradient(180deg,#59a7f8,#176bdc 52%,#0759c7);
+  box-shadow:inset 1px 1px 0 rgba(255,255,255,.55),1px 1px 0 rgba(0,25,76,.55);
+}
+
+html[data-skin="y2k"] .xp-caption-button{
+  display:grid;
+  width:22px;
+  height:19px;
+  place-items:center;
+  border:1px solid #ffffff;
+  background:linear-gradient(180deg,#8fc7ff,#3789ed 50%,#1262d0);
+  box-shadow:inset 1px 1px 0 rgba(255,255,255,.82),inset -1px -1px 0 rgba(0,58,150,.75),1px 1px 0 rgba(0,29,92,.65);
+}
+
+html[data-skin="y2k"] .xp-caption-minimize::before{
+  width:9px;
+  height:2px;
+  align-self:end;
+  margin-bottom:4px;
+  background:#ffffff;
+  box-shadow:0 1px 0 #06449f;
+  content:"";
+}
+
+html[data-skin="y2k"] .xp-caption-maximize::before{
+  width:8px;
+  height:8px;
+  border:2px solid #ffffff;
+  border-top-width:3px;
+  box-shadow:0 0 0 1px #06449f;
+  content:"";
+}
+
+@media (max-width:560px){
+  .xp-caption-controls{display:none !important;}
+}
+
+html[data-skin="y2k"],
+html[data-skin="y2k"] *{
+  cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='32' viewBox='0 0 24 32'%3E%3Cpath d='M2,1 V24 L8,18 L12,30 L16,28 L12,16 H22 Z' fill='%23fff' stroke='%230b1d3a' stroke-width='2' stroke-linejoin='miter'/%3E%3Cpath d='M2,1 V24 L8,18 L12,30 L16,28 L12,16 H22' fill='none' stroke='%23070b12' stroke-width='1' stroke-linejoin='miter'/%3E%3C/svg%3E") 2 2,default !important;
+}
+
+html[data-skin="y2k"] a,
+html[data-skin="y2k"] button:not(:disabled),
+html[data-skin="y2k"] [role="button"],
+html[data-skin="y2k"] [data-clickable="true"]{
+  cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='34' viewBox='0 0 32 34'%3E%3Cpath d='M9,31 L6,25 L2,18 L2,15 L5,13 L9,18 V5 Q9,2 12,2 Q15,2 15,5 V14 L18,11 Q21,10 22,14 L22,15 L24,13 Q27,13 27,16 V18 L29,16 Q31,16 31,19 V24 Q31,31 25,33 H15 Z' fill='%23fff' stroke='%230b1d3a' stroke-width='2' stroke-linejoin='miter'/%3E%3C/svg%3E") 10 5,pointer !important;
+}
+
+html[data-skin="y2k"] input,
+html[data-skin="y2k"] textarea,
+html[data-skin="y2k"] [contenteditable="true"]{
+  cursor:text !important;
+}
+
+html[data-skin="y2k"] button:disabled,
+html[data-skin="y2k"] [aria-disabled="true"]{
+  cursor:not-allowed !important;
+}

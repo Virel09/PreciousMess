@@ -105,3 +105,76 @@ html[data-size="xl"]{--fs-base:18px;--fs-card-title:26px;--fs-brand:24px;}
 @media(prefers-reduced-motion:reduce){
   .hero-mark{transition-duration:.01ms;}
 }
+
+:root{
+  --bottomnav-h:56px;
+  --bottomnav-safe:calc(var(--bottomnav-h) + env(safe-area-inset-bottom, 0px));
+}
+
+.layout{padding-bottom:calc(24px + var(--bottomnav-safe) + 16px);}
+.sidebar{height:calc(100vh - var(--topbar-h) - 48px - var(--bottomnav-safe));}
+
+.bottom-nav{
+  position:fixed;
+  left:0;right:0;bottom:0;
+  z-index:96;
+  width:100%;
+  height:calc(var(--bottomnav-safe) + 1px);
+  box-sizing:border-box;
+  background:var(--bg);
+  border-top:1px solid var(--line);
+  padding-bottom:env(safe-area-inset-bottom, 0px);
+}
+.bottom-nav-inner{width:100%;max-width:760px;height:var(--bottomnav-h);margin:0 auto;display:flex;}
+.bottom-nav-item{
+  flex:1;
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:3px;
+  height:var(--bottomnav-h);
+  font-family:var(--font-mono);
+  font-size:11px;
+  letter-spacing:.08em;
+  color:var(--text-weak);
+  transition:color .2s var(--ease);
+  -webkit-tap-highlight-color:transparent;
+}
+.bottom-nav-item svg{
+  display:block;
+  flex:0 0 20px;
+  width:20px !important;
+  height:20px !important;
+  max-width:20px !important;
+  max-height:20px !important;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.8;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  transition:stroke .2s var(--ease);
+}
+.bottom-nav-item:hover{color:var(--text-dim);}
+.bottom-nav-item.active{color:var(--accent-bright);}
+.bottom-nav-item.active svg{stroke:var(--accent-bright);}
+
+.back-to-top{bottom:calc(var(--bottomnav-h) + 20px + env(safe-area-inset-bottom, 0px));}
+
+@media(max-width:1280px){.layout{padding-bottom:calc(20px + var(--bottomnav-safe) + 16px);}}
+@media(max-width:1024px){
+  .layout{padding-bottom:calc(16px + var(--bottomnav-safe) + 16px);}
+  .sidebar{
+    inset:0 auto 0 0;
+    height:100vh;
+    height:100dvh;
+    max-height:100dvh;
+    padding-bottom:calc(18px + env(safe-area-inset-bottom, 0px));
+  }
+  .sidebar.open{transform:translateX(0);}
+  .sidebar-scroll{min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+}
+@media(max-width:760px){.back-to-top{bottom:calc(var(--bottomnav-h) + 14px + env(safe-area-inset-bottom, 0px));}}
+
+body{background-image:none !important;}
